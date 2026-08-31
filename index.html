@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeeshan Mohd — Senior UX Designer</title>
+<meta name="description" content="Zeeshan Mohd is a Senior UX Designer working on AI products, 0→1 platforms and consumer apps. Four years across Starweaver, Fabric AI, Vizal AI, Zersys and more.">
+<meta name="theme-color" content="#e8e9ea">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zeeshan Mohd — Senior UX Designer">
+<meta property="og:description" content="Four years designing AI products, 0→1 platforms and consumer apps. Currently leading design for Starweaver's AI ecosystem.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23e8e9ea'/><text x='16' y='23' font-family='sans-serif' font-size='20' font-weight='300' fill='%233f474e' text-anchor='middle'>z</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gantari:wght@200;300;400&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e8e9ea;
+    --ink:#5b6670;         /* body text — 5.6:1 on --bg */
+    --ink-strong:#3f474e;  /* headlines */
+    --ink-faint:#7c858c;   /* LARGE display type only — 3.1:1, fails at body size */
+    --line:rgba(90,100,110,.35);
+    --pill:#eceded;
+    --R:1500px;
+    --arc-top:250px;
+    --hue:0deg;
+    --dur:.9s;
+    --ease:cubic-bezier(.6,.05,.2,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{overflow:hidden}
+  html,body{height:100%}
+  body{
+    font-family:'Instrument Sans',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- aurora gradient ---------- */
+  .aurora{
+    position:fixed;left:0;right:0;bottom:-18vh;height:55vh;
+    pointer-events:none;z-index:0;
+    filter:blur(60px) saturate(1.15) hue-rotate(var(--hue));
+    transition:filter 1.2s ease;
+    background:
+      radial-gradient(45% 60% at 12% 80%, rgba(255,140,60,.85), transparent 70%),
+      radial-gradient(40% 55% at 32% 90%, rgba(255,90,200,.8), transparent 70%),
+      radial-gradient(45% 60% at 55% 85%, rgba(120,180,255,.75), transparent 70%),
+      radial-gradient(45% 60% at 80% 80%, rgba(255,150,90,.8), transparent 70%);
+    opacity:.9;
+  }
+  .grid{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:repeating-linear-gradient(to right, rgba(120,128,135,.07) 0 1px, transparent 1px calc(100vw/6));
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:26px 36px;gap:16px;
+  }
+  .logo{display:flex;align-items:baseline;gap:14px;color:var(--ink-strong);text-decoration:none}
+  .logo .mark{
+    font-family:'Gantari',sans-serif;font-weight:200;font-size:44px;line-height:.8;
+    letter-spacing:-.03em;
+  }
+  .logo .mark em{font-style:normal;font-weight:300;position:relative}
+  .logo .mark em::after{
+    content:"";position:absolute;left:-6%;top:48%;width:112%;height:1px;
+    background:currentColor;transform:rotate(-24deg);
+  }
+  .logo small{font-size:12.5px;line-height:1.3;color:var(--ink);max-width:130px;display:block}
+
+  .toggle{
+    position:absolute;left:50%;transform:translateX(-50%);
+    display:flex;background:var(--pill);border-radius:999px;padding:4px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);
+  }
+  .toggle button{
+    border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);
+    padding:10px 22px;border-radius:999px;cursor:pointer;
+    transition:background .25s ease,color .25s ease;
+  }
+  .toggle button.on{background:#5f6a73;color:#fff}
+
+  .cta{display:flex;gap:8px;align-items:center}
+  .cta a{
+    background:var(--pill);border-radius:999px;text-decoration:none;color:var(--ink-strong);
+    font-size:15px;padding:13px 24px;box-shadow:0 1px 3px rgba(0,0,0,.04);
+    transition:background .2s ease;white-space:nowrap;
+  }
+  .cta a.icon{padding:13px 16px}
+  .cta a:hover{background:#fff}
+  /* pressed state borrowed from the section tabs, so the toggle reads the same
+     way wherever it appears in the header */
+  .cta a.on{background:#5f6a73;color:#fff}
+
+  /* ---------- arc / wheel ---------- */
+  .arc{
+    position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none;
+  }
+  .arc .node{pointer-events:auto}
+  .wheel{
+    position:absolute;left:50%;top:calc(var(--arc-top) + var(--R));
+    z-index:5;transition:transform var(--dur) var(--ease);
+  }
+  .ring{
+    position:absolute;left:calc(var(--R) * -1);top:calc(var(--R) * -1);
+    width:calc(var(--R) * 2);height:calc(var(--R) * 2);
+    border-radius:50%;border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 0 0 1px rgba(120,128,135,.06);
+  }
+  .stop{position:absolute;left:0;top:0;width:0;height:0}
+  .tick{position:absolute;left:0;top:0;width:0;height:0}
+  .tick i{
+    position:absolute;left:0;top:0;
+    transform:translate(-.5px, calc(var(--R) * -1 - 5px));
+    display:block;width:1px;height:10px;
+    background:rgba(255,255,255,.85);
+    box-shadow:0 0 0 .5px rgba(120,128,135,.08);
+  }
+  .node{
+    position:absolute;left:0;top:0;
+    /* translateX(-50%) centres the node on its arc point. Without it the node's
+       left edge sits on the point, so a wider label pushes the dot along the curve
+       and the stops stop being evenly spaced. */
+    transform:translate(-50%, calc(var(--R) * -1));
+    display:flex;flex-direction:column;align-items:center;cursor:pointer;
+    width:max-content;
+  }
+  .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--bg);border:2.5px solid #fff;
+    box-shadow:0 0 0 1px rgba(120,128,135,.15);
+    transform:translateY(-50%);
+    transition:background .4s ease,border-color .4s ease;
+  }
+  .stop.active .dot{background:#5f6a73;border-color:#5f6a73}
+  .node .yr{
+    font-family:'Gantari',sans-serif;font-weight:300;font-size:34px;color:var(--ink-faint);
+    margin-top:16px;letter-spacing:.01em;line-height:1;
+    transition:color .4s ease,transform .4s var(--ease);
+  }
+  .stop.active .node .yr{color:var(--ink-strong);transform:scale(1.16)}
+  .node .hint{
+    font-size:13.5px;color:var(--ink);text-align:center;line-height:1.35;
+    margin-top:9px;white-space:nowrap;transition:opacity .4s ease;
+  }
+  /* years repeat now that each project is its own stop, so the active node
+     keeps its project name instead of showing a bare, ambiguous year */
+  .stop.active .node .hint{color:var(--ink-strong)}
+  .stem{
+    width:1px;height:120px;background:linear-gradient(to bottom,rgba(255,255,255,.9),transparent);
+    margin-top:10px;opacity:0;transition:opacity .4s ease;
+  }
+  .stop.active .stem{opacity:1}
+
+
+  /* ---------- fun-fact spots on the arc ---------- */
+  .spot{
+    position:absolute;left:0;top:0;width:0;height:0;
+    border:0;background:none;padding:0;pointer-events:auto;
+  }
+  .spot .pin{
+    position:absolute;left:0;top:0;width:0;height:0;
+    /* push out to the ring in the spot's rotated frame, then stand the
+       content back upright against the wheel's current rotation */
+    transform:translateY(calc(var(--R) * -1)) rotate(calc(var(--spin, 0deg) - var(--a)));
+    transition:transform var(--dur) var(--ease);
+  }
+  .wheel.fast .spot .pin{transition:transform .35s ease}
+  .spot i{
+    position:absolute;left:-13px;top:-13px;width:26px;height:26px;
+    display:grid;place-items:center;border-radius:50%;
+    background:var(--bg);border:1px solid rgba(120,128,135,.28);
+    color:var(--ink-faint);cursor:pointer;
+    transition:transform .25s var(--ease),color .25s ease,border-color .25s ease,background .25s ease;
+  }
+  .spot i svg{width:13px;height:13px;display:block}
+  .spot:hover i,.spot.on i{
+    background:#fff;color:var(--ink-strong);border-color:rgba(90,100,110,.5);transform:scale(1.18);
+  }
+  .spot .fact{
+    position:absolute;left:0;bottom:22px;
+    transform:translateX(calc(-50% + var(--nudge, 0px))) translateY(4px);
+    width:max-content;max-width:210px;padding:11px 15px;border-radius:14px;
+    background:#fff;color:var(--ink-strong);box-shadow:0 6px 22px rgba(63,71,78,.14);
+    font-size:13px;line-height:1.45;text-align:center;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease,visibility .22s ease;
+  }
+  .spot:hover .fact,.spot.on .fact{
+    opacity:1;visibility:visible;
+    transform:translateX(calc(-50% + var(--nudge, 0px))) translateY(0);
+  }
+
+  #index .odds{margin-top:34px}
+  #index .odds ul{list-style:none;columns:2;column-gap:32px;font-size:14.5px;line-height:1.55}
+  #index .odds li{margin-bottom:9px;break-inside:avoid;padding-left:15px;position:relative}
+  #index .odds li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:1px;background:var(--line)}
+  @media (max-width:820px){#index .odds ul{columns:1}}
+
+  /* ---------- centre panel (shared by Work and About) ---------- */
+  .stage{
+    position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+    align-items:center;justify-content:flex-start;text-align:center;
+    padding:calc(var(--arc-top) + 150px) 24px 120px;pointer-events:none;
+  }
+  .stage > *{pointer-events:auto}
+  .panel{transition:opacity .32s ease, transform .32s ease;max-width:820px}
+  .panel.out{opacity:0;transform:translateY(10px)}
+  .range{
+    font-family:'Gantari',sans-serif;font-weight:300;font-size:clamp(17px,1.9vw,25px);
+    color:var(--ink-faint);letter-spacing:.02em;
+  }
+  h1{
+    font-family:'Gantari',sans-serif;font-weight:200;
+    font-size:clamp(36px,5.4vw,72px);line-height:1.06;letter-spacing:-.015em;
+    color:var(--ink-strong);max-width:18ch;margin:12px auto 18px;
+  }
+  .role{font-size:clamp(14px,1.3vw,17px);color:var(--ink)}
+  .role b{font-weight:500;color:var(--ink-strong)}
+  .points{list-style:none;margin:20px auto 0;max-width:56ch;display:flex;flex-direction:column;gap:14px}
+  .points li{
+    font-size:clamp(14px,1.25vw,16px);line-height:1.5;color:var(--ink);
+    position:relative;padding-left:16px;text-align:left;
+  }
+  .points li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:1px;background:var(--line)}
+
+  /* About-only pieces */
+  .tale{font-size:clamp(14.5px,1.3vw,16.5px);line-height:1.66;color:var(--ink);max-width:56ch;margin:0 auto}
+  .shift{margin:20px auto 0;max-width:44ch;padding-top:15px;border-top:1px solid var(--line)}
+  .shift span{
+    display:block;font-size:11px;font-weight:500;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--ink);margin-bottom:8px;
+  }
+  .shift p{
+    font-family:'Gantari',sans-serif;font-weight:300;font-size:clamp(16px,1.7vw,20px);
+    color:var(--ink-strong);line-height:1.4;margin:0;
+  }
+
+  /* mode switching — one panel, two payloads */
+  .panel .tale,.panel .shift{display:none}
+  .panel.about .role,.panel.about .points{display:none}
+  .panel.about .tale,.panel.about .shift{display:block}
+  .panel.about h1{font-size:clamp(26px,3.4vw,44px);max-width:20ch;margin:10px auto 16px}
+  .panel.about .view{margin-top:22px}
+
+  .view{
+    margin-top:28px;display:inline-block;background:var(--pill);border-radius:999px;
+    padding:15px 32px;font-size:16px;color:var(--ink-strong);text-decoration:none;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);transition:background .2s ease,transform .2s ease;
+    border:0;font-family:inherit;cursor:pointer;
+  }
+  .view:hover{background:#fff;transform:translateY(-1px)}
+
+  /* ---------- bottom bar ---------- */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:26px 36px;gap:24px;pointer-events:none;
+    transition:opacity .3s ease,visibility .3s ease;
+  }
+  .bar > *,.scrub > *{pointer-events:auto}
+  body.sheet-open .bar{opacity:0;visibility:hidden;pointer-events:none}
+  .count{
+    font-family:'Gantari',sans-serif;font-weight:300;font-size:16px;
+    background:var(--pill);border-radius:999px;padding:13px 22px;color:var(--ink-strong);
+    box-shadow:0 1px 3px rgba(0,0,0,.04);white-space:nowrap;
+  }
+  .scrub{flex:1;display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto}
+  .nav{
+    border:0;font:inherit;font-size:15px;cursor:pointer;color:var(--ink-strong);
+    background:var(--pill);border-radius:999px;padding:13px 22px;white-space:nowrap;
+    box-shadow:0 1px 3px rgba(0,0,0,.04);transition:background .2s ease;
+  }
+  .nav:hover:not(:disabled){background:#fff}
+  .nav:disabled{opacity:.45;cursor:default}
+  .ticks{
+    position:relative;flex:1;height:44px;border-radius:999px;background:rgba(255,255,255,.35);
+    overflow:hidden;cursor:grab;touch-action:none;
+  }
+  .ticks:active{cursor:grabbing}
+  .wheel.fast{transition:transform .35s ease}
+  .ticks .knob.fast{transition:left .35s ease}
+  .ticks .lines{
+    position:absolute;inset:0;
+    background:repeating-linear-gradient(to right, rgba(120,128,135,.35) 0 1px, transparent 1px 14px);
+    mask:linear-gradient(to bottom, transparent 30%, #000 30% 70%, transparent 70%);
+    -webkit-mask:linear-gradient(to bottom, transparent 30%, #000 30% 70%, transparent 70%);
+  }
+  .ticks .knob{
+    position:absolute;top:3px;bottom:3px;transform:translateX(-50%);
+    background:#fff;border-radius:999px;padding:0 20px;display:flex;align-items:center;
+    font-size:15px;color:var(--ink-strong);box-shadow:0 1px 4px rgba(0,0,0,.08);
+    transition:left var(--dur) var(--ease);white-space:nowrap;
+    user-select:none;pointer-events:none;
+  }
+  .site{font-size:15px;color:var(--ink);white-space:nowrap;text-decoration:none}
+  .site:hover{color:var(--ink-strong)}
+
+  /* ---------- index sheet ---------- */
+  .sheet{
+    position:fixed;inset:0;z-index:15;background:var(--bg);
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:120px 24px 80px;opacity:0;visibility:hidden;
+    overflow-y:auto;overscroll-behavior:contain;
+    transition:opacity .35s ease, visibility .35s ease;
+  }
+  .sheet.open{opacity:1;visibility:visible}
+  .sheet .inner{max-width:720px;width:100%}
+  .sheet a:not(.row){color:var(--ink-strong);text-underline-offset:3px}
+  #index h2{
+    font-family:'Gantari',sans-serif;font-weight:200;font-size:clamp(28px,3.6vw,44px);
+    color:var(--ink-strong);margin-bottom:36px;
+  }
+  .row{
+    display:grid;grid-template-columns:150px 1fr;gap:24px;
+    padding:22px 0;border-top:1px solid var(--line);
+    text-align:left;text-decoration:none;color:inherit;
+    cursor:pointer;transition:opacity .2s ease;
+  }
+  .row:last-of-type{border-bottom:1px solid var(--line)}
+  .row:hover{opacity:.62}
+  .row .when{font-family:'Gantari',sans-serif;font-weight:300;font-size:15px;color:var(--ink);line-height:1.4}
+  .row .what{font-family:'Gantari',sans-serif;font-weight:300;font-size:clamp(19px,2.2vw,26px);color:var(--ink-strong);line-height:1.25}
+  .row .who{font-size:14px;color:var(--ink);margin-top:6px}
+  .row .detail{font-size:14.5px;line-height:1.55;color:var(--ink);margin-top:10px;max-width:56ch}
+  /* ---------- booking sheet ---------- */
+  #book .inner{max-width:820px}
+  #book h2{
+    font-family:'Gantari',sans-serif;font-weight:200;font-size:clamp(28px,3.6vw,44px);
+    color:var(--ink-strong);margin-bottom:14px;
+  }
+  #book .lede{font-size:16px;line-height:1.6;color:var(--ink);max-width:52ch;margin-bottom:32px}
+  .cal{
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    min-height:660px;position:relative;
+  }
+  /* Calendly injects a fixed-height iframe; let it own the box but keep the
+     surrounding rules ours so the embed reads as part of the page */
+  .cal iframe{display:block}
+  .cal .waiting{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-size:15px;color:var(--ink);pointer-events:none;
+  }
+  .cal.ready .waiting{display:none}
+  .cal.failed{min-height:0}
+  .cal .note{padding:44px 0;font-size:15px;line-height:1.6;color:var(--ink)}
+  .book-alt{
+    margin-top:28px;display:flex;flex-wrap:wrap;gap:8px 28px;
+    font-size:15px;color:var(--ink);
+  }
+  @media (max-width:640px){ .cal{min-height:1000px} }
+
+  .facts{
+    margin-top:56px;padding-top:40px;border-top:1px solid var(--line);
+    display:grid;gap:26px;text-align:left;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  }
+  .facts h3{
+    font-size:12px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink);margin-bottom:10px;
+  }
+  .facts p{font-size:15px;line-height:1.6;margin:0}
+  .facts ul{list-style:none;font-size:15px;line-height:1.6}
+  .facts li{margin-bottom:6px}
+
+  @media (max-height:960px){
+    :root{--arc-top:205px}
+    .stage{padding-top:calc(var(--arc-top) + 130px)}
+  }
+
+  @media (max-width:820px){
+    :root{--R:900px;--arc-top:210px}
+    .logo small{display:none}
+    .logo .mark{font-size:38px}
+    header{padding:16px;gap:10px;flex-wrap:wrap}
+    .toggle{position:static;transform:none;order:3;width:100%;justify-content:center}
+    .toggle button{padding:9px 16px;font-size:14px}
+    .cta a{padding:11px 16px;font-size:14px}
+    .node .hint{font-size:11.5px;margin-top:7px}
+    .spot i{left:-15px;top:-15px;width:30px;height:30px}
+    .spot .fact{max-width:180px;font-size:12.5px;bottom:26px}
+    .node .yr{font-size:24px;margin-top:13px}
+    .count,.site{display:none}
+    .bar{padding:16px}
+    .nav{padding:12px 16px;font-size:14px}
+    /* project names are longer than the years the knob used to show */
+    .ticks .knob{font-size:13px;padding:0 12px;max-width:calc(100% - 6px);overflow:hidden}
+    .stage{padding:calc(var(--arc-top) + 120px) 20px 100px}
+    .points{max-width:100%}
+    .sheet{padding:150px 20px 60px}
+    .row{grid-template-columns:1fr;gap:6px}
+  }
+
+  @media (max-height:820px){
+    :root{--arc-top:180px}
+    .stage{padding-top:calc(var(--arc-top) + 118px)}
+    h1{font-size:clamp(30px,4.4vw,54px);margin:8px auto 12px}
+    .panel.about h1{font-size:clamp(26px,3.6vw,42px);margin-bottom:16px}
+    .range{font-size:clamp(19px,2.2vw,26px)}
+    .view{margin-top:20px;padding:13px 28px}
+    .points{margin-top:14px;gap:11px}
+    .tale{font-size:15px;line-height:1.6}
+    .shift{margin-top:18px;padding-top:14px}
+    .stem{height:80px}
+  }
+
+  /* laptop-short windows (1280x720 and friends) */
+  @media (max-height:780px){
+    :root{--arc-top:148px}
+    .stage{padding-top:calc(var(--arc-top) + 92px);padding-bottom:104px}
+    .stem{height:52px}
+    .node .yr{font-size:26px}
+    .range{font-size:clamp(15px,1.6vw,19px)}
+    h1{font-size:clamp(26px,3.6vw,42px);margin:6px auto 10px}
+    .panel.about h1{font-size:clamp(22px,2.9vw,32px);margin:6px auto 12px}
+    .tale{font-size:14px;line-height:1.55}
+    .shift{margin-top:14px;padding-top:12px}
+    .shift p{font-size:17px}
+    .view,.panel.about .view{margin-top:16px;padding:12px 26px;font-size:15px}
+  }
+
+  @media (max-height:660px){
+    .points,.shift{display:none !important}
+    .stage{padding-top:calc(var(--arc-top) + 100px)}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,.wheel,.ticks .knob,.panel,.aurora{transition:none !important;animation:none !important}
+  }
+  :is(.nav,.toggle button,.view,.cta a,.ticks,.row,.site,.logo):focus-visible{
+    outline:2px solid var(--ink-strong);outline-offset:3px;border-radius:8px;
+  }
+</style>
+<noscript><style>
+  body{overflow:auto}
+  .stage,.wheel,.bar,.aurora{display:none}
+  #index{opacity:1;visibility:visible;position:static;padding-top:140px}
+</style></noscript>
+</head>
+<body>
+
+<div class="aurora" id="aurora"></div>
+<div class="grid"></div>
+
+<header>
+  <a class="logo" href="#boostr">
+    <span class="mark">z<em>ø</em></span>
+    <small>Zeeshan Mohd<br>Senior UX Designer</small>
+  </a>
+  <div class="toggle" role="group" aria-label="Sections">
+    <button id="tabWork" aria-pressed="true" class="on">Work</button>
+    <button id="tabAbout" aria-pressed="false">About</button>
+    <button id="tabIndex" aria-pressed="false">Index</button>
+  </div>
+  <div class="cta">
+    <!-- href stays a mailto: without JS (or if Calendly is blocked) the button
+         still does something useful instead of dying silently -->
+    <a id="ctaBook" href="mailto:Zeeshanze19@gmail.com" aria-expanded="false" aria-controls="book">Get in touch</a>
+    <a class="icon" href="https://www.linkedin.com/in/zee-bee/" target="_blank" rel="noopener" aria-label="LinkedIn profile (opens in a new tab)">&#8599;</a>
+  </div>
+</header>
+
+<div class="arc" aria-hidden="true">
+  <div class="wheel" id="wheel">
+    <div class="ring"></div>
+  </div>
+</div>
+
+<main class="stage" id="stage">
+  <div class="panel" id="panel">
+    <div class="range" id="pRange">Dec 2025 – present · Starweaver</div>
+    <h1 id="pTitle">Boostr at enterprise scale</h1>
+
+    <div class="role" id="pRole"><b>Senior UX Designer</b> · Starweaver</div>
+    <ul class="points" id="pPoints">
+      <li>Partnered with product and engineering to align the product with enterprise scale.</li>
+      <li>Mentored a cross-functional team through discovery, research and handoff.</li>
+    </ul>
+
+    <p class="tale" id="pTale"></p>
+    <div class="shift" id="pShift"><span>What changed</span><p id="pShiftText"></p></div>
+
+    <a class="view" href="mailto:Zeeshanze19@gmail.com?subject=Case%20study%20request" id="pLink">Request the case study</a>
+  </div>
+</main>
+
+<div class="bar">
+  <div class="count" id="count">12 / 12</div>
+  <div class="scrub">
+    <button class="nav" id="prev">&#8592; Earlier</button>
+    <div class="ticks" id="ticks" role="slider" tabindex="0"
+         aria-label="Career timeline" aria-valuemin="1" aria-valuemax="12" aria-valuenow="12">
+      <div class="lines"></div>
+      <div class="knob" id="knob">Boostr</div>
+    </div>
+    <button class="nav" id="next">Later &#8594;</button>
+  </div>
+  <a class="site" href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a>
+</div>
+
+<!-- ---------- Index: the flat, scannable version. Also the no-JS fallback. ---------- -->
+<section class="sheet" id="index" aria-label="Index of roles">
+  <div class="inner">
+    <h2>Twelve projects, seven roles, four years.</h2>
+
+    <a class="row" href="#boostr" data-go="11">
+      <div class="when">Dec 2025 – present<br>Starweaver · Remote</div>
+      <div>
+        <div class="what">Boostr at enterprise scale</div>
+        <div class="who">Senior UX Designer</div>
+        <p class="detail">Partnered with product and engineering to align Boostr with enterprise scale, and mentored a cross-functional team through discovery, research and high-fidelity handoff.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#designpilot" data-go="10">
+      <div class="when">Dec 2025 – present<br>Starweaver · Remote</div>
+      <div>
+        <div class="what">DesignPilot's generative interface</div>
+        <div class="who">Senior UX Designer</div>
+        <p class="detail">Architected the generative interface so instructional designers get intuitive, guided flows instead of having to learn prompt engineering first.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#journeybuilder" data-go="9">
+      <div class="when">Dec 2025 – present<br>Starweaver · Remote</div>
+      <div>
+        <div class="what">Journeybuilder</div>
+        <div class="who">Senior UX Designer</div>
+        <p class="detail">One of the three products in Starweaver's core AI ecosystem, where I own design strategy end to end — discovery and research through to high-fidelity handoff.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#fabric-ai" data-go="8">
+      <div class="when">Jul – Nov 2025<br>Fabric AI · Contract</div>
+      <div>
+        <div class="what">Fabric AI hiring platform</div>
+        <div class="who">Founding UX Designer</div>
+        <p class="detail">First designer on a two-sided platform for recruiters and students. Built the student onboarding and AI interview experience from sign-up to completed assessment, designed the cheating-detection and monitoring interfaces that keep results credible, and turned complex assessment data into a recruiter report panel people could actually decide from.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#yalla-drive" data-go="7">
+      <div class="when">Nov 2024 – Jun 2025<br>Eighteen Pixels · Lucknow</div>
+      <div>
+        <div class="what">Yalla Drive &amp; Yalla Crown</div>
+        <div class="who">UX Designer</div>
+        <p class="detail">Redesigned Yalla Drive's website and launched Yalla Crown, a new membership tier, then integrated the Car24 platform into the same journey without seams.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#ada-chicken" data-go="6">
+      <div class="when">Nov 2024 – Jun 2025<br>Eighteen Pixels · Lucknow</div>
+      <div>
+        <div class="what">ADA Chicken, rebuilt</div>
+        <div class="who">UX Designer</div>
+        <p class="detail">Rebuilt ADA Chicken's mobile app end to end and reworked its membership model around retention.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#vizal-ai" data-go="5">
+      <div class="when">Aug – Oct 2024<br>Vizal AI · Bangalore · Contract</div>
+      <div>
+        <div class="what">Vizal AI live shopping</div>
+        <div class="who">Product Designer</div>
+        <p class="detail">Designed the web and mobile platform: flows, high-fidelity UI and interactive prototypes. Built a personalised shopping experience around live video consultations between customers and sales reps, and defined the UX framework for the integrated AI assistant with the engineering team.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#bajaj-exchange" data-go="4">
+      <div class="when">Feb 2023 – Aug 2024<br>Zersys · Bangalore</div>
+      <div>
+        <div class="what">Bajaj Exchange</div>
+        <div class="who">UX Designer</div>
+        <p class="detail">Directed the research programme behind the app and mapped the workflows the exchange journey was built on.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#ktm-app" data-go="3">
+      <div class="when">Feb 2023 – Aug 2024<br>Zersys · Bangalore</div>
+      <div>
+        <div class="what">The KTM app, built from zero</div>
+        <div class="who">UX Designer</div>
+        <p class="detail">Second 0→1 product in the same stretch. Discovery through to a shipped MVP, launched on its original date, with engagement, retention and NPS tracked afterwards.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#ingame" data-go="2">
+      <div class="when">Feb 2023 – Aug 2024<br>Zersys · Bangalore</div>
+      <div>
+        <div class="what">InGame, built from zero</div>
+        <div class="who">UX Designer</div>
+        <p class="detail">Full-cycle product development from nothing. Owned discovery — market research, competitor analysis, user interviews — through MVP scope and success criteria, then backlog, user stories and sprint planning. Shipped on schedule, with engagement, retention and NPS tracked after launch.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#zzup" data-go="1">
+      <div class="when">Aug – Dec 2022<br>Zzup (Tummy Tucker) · Bangalore</div>
+      <div>
+        <div class="what">Zzup ten-minute delivery</div>
+        <div class="who">UX Designer</div>
+        <p class="detail">Designed the app for a food and essentials service built on satellite kitchens, delivering to apartment residents in under ten minutes. Found the pain points specific to ultra-fast delivery and shaped the experience around them, and produced the illustration and graphic work behind the brand's launch marketing.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#class-plus" data-go="0">
+      <div class="when">Mar – Jun 2022<br>Class Plus · Bangalore</div>
+      <div>
+        <div class="what">500 assets in four months</div>
+        <div class="who">Graphic Design Intern</div>
+        <p class="detail">Delivered over 500 posters, branding pieces and promotional designs for industry-leading clients, working directly with account managers and client engagement teams to keep every asset on brief and on brand.</p>
+      </div>
+    </a>
+
+    <div class="odds">
+      <h3 style="font-size:12px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);margin-bottom:14px">Odds &amp; ends</h3>
+      <ul id="oddsList"></ul>
+    </div>
+
+    <div class="facts">
+      <div>
+        <h3>Design</h3>
+        <p>User &amp; market research, information architecture, wireframing, prototyping, UI design, UX writing, micro-interaction, A/B and usability testing.</p>
+      </div>
+      <div>
+        <h3>Tools</h3>
+        <p>Figma, Sketch, Framer, Miro, Adobe Illustrator, Jira, PostHog, Notion. HTML, CSS and ReactJS well enough to hand off cleanly.</p>
+      </div>
+      <div>
+        <h3>Recognition</h3>
+        <ul>
+          <li>Walk the Extra Mile — Zersys Technology</li>
+          <li>Design for the 21st Century with Don Norman — top 10%</li>
+          <li>IxDF Visual Design: The Ultimate Guide — top 10%</li>
+          <li>Foundations of UX Design — 92.5%</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Talk to me</h3>
+        <ul>
+          <li>Open to senior and lead roles, and selective contract work.</li>
+          <li><a href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a></li>
+          <li><a href="https://www.linkedin.com/in/zee-bee/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li>+91 63880 51232</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="book" aria-label="Book a call" aria-hidden="true">
+  <div class="inner">
+    <h2>Let's find a time.</h2>
+    <p class="lede">Thirty minutes, no deck. Tell me what you're building and I'll tell you
+      straight whether I'm the right designer for it.</p>
+    <div class="cal" id="cal">
+      <div class="waiting">Loading the calendar…</div>
+    </div>
+    <div class="book-alt">
+      <span>Prefer email? <a href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a></span>
+      <a href="https://www.linkedin.com/in/zee-bee/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<script>
+/* =====================================================================
+   TWO TIMELINES ON ONE ARC.
+
+   WORK  — seven roles. Every date, company and project is from the CV.
+
+   LIFE  — the About track. This is YOUR story and I don't know it.
+           Only these are facts: you finished school in 2020, your first
+           job began March 2022, and the cities are Bangalore then Lucknow.
+           EVERYTHING ELSE BELOW IS INVENTED — the voice, the opinions,
+           the feelings, the "I was fast and shallow" line. It is a shape
+           for you to write into, not a description of you. Every chapter
+           tagged  // GUESS  needs replacing before this goes live.
+   ===================================================================== */
+
+const work = [
+  { year:"2022", slug:"class-plus", range:"Mar \u2013 Jun 2022", label:"Class Plus", short:"Class Plus", hue:0,
+    title:"500 assets in four months", role:"Graphic Design Intern",
+    points:["Posters, branding and promotional design for major education brands.",
+            "Worked straight with account managers and clients on every brief."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Class%20Plus%20work", cta:"Ask me about this work" },
+
+  { year:"2022", slug:"zzup", range:"Aug \u2013 Dec 2022", label:"Zzup", short:"Zzup", hue:30,
+    title:"Zzup ten-minute delivery", role:"UX Designer",
+    points:["Designed the app behind satellite-kitchen delivery in under ten minutes.",
+            "Also made the illustration and graphics that launched the brand."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Zzup%20case%20study", cta:"Request the case study" },
+
+  { year:"2023", slug:"ingame", range:"Feb 2023 \u2013 Aug 2024", label:"Zersys", short:"InGame", hue:60,
+    title:"InGame, built from zero", role:"UX Designer",
+    points:["Ran the full cycle: market research, competitor analysis and user interviews.",
+            "Set MVP scope, then owned backlog, user stories and sprint planning to launch."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=InGame%20case%20study", cta:"Request the case study" },
+
+  { year:"2023", slug:"ktm-app", range:"Feb 2023 \u2013 Aug 2024", label:"Zersys", short:"KTM app", hue:85,
+    title:"The KTM app, built from zero", role:"UX Designer",
+    points:["Second 0\u21921 product in the same stretch, discovery through to shipped MVP.",
+            "Launched on its original date; tracked engagement, retention and NPS after."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=KTM%20app%20case%20study", cta:"Request the case study" },
+
+  { year:"2024", slug:"bajaj-exchange", range:"Feb 2023 \u2013 Aug 2024", label:"Zersys", short:"Bajaj Exchange", hue:110,
+    title:"Bajaj Exchange", role:"UX Designer",
+    points:["Directed the research programme behind the app.",
+            "Mapped the workflows the whole exchange journey was built on."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Bajaj%20Exchange%20case%20study", cta:"Request the case study" },
+
+  { year:"2024", slug:"vizal-ai", range:"Aug \u2013 Oct 2024", label:"Vizal AI", short:"Vizal AI", hue:140,
+    title:"Vizal AI live shopping", role:"Product Designer",
+    points:["Built a shopping journey around live video calls with sales reps.",
+            "Defined the UX framework for the platform's AI assistant."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Vizal%20AI%20case%20study", cta:"Request the case study" },
+
+  { year:"2024", slug:"ada-chicken", range:"Nov 2024 \u2013 Jun 2025", label:"Eighteen Pixels", short:"ADA Chicken", hue:170,
+    title:"ADA Chicken, rebuilt", role:"UX Designer",
+    points:["Rebuilt the mobile app end to end.",
+            "Reworked the membership model around retention."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=ADA%20Chicken%20case%20study", cta:"Request the case study" },
+
+  { year:"2025", slug:"yalla-drive", range:"Nov 2024 \u2013 Jun 2025", label:"Eighteen Pixels", short:"Yalla Drive", hue:195,
+    title:"Yalla Drive & Yalla Crown", role:"UX Designer",
+    points:["Redesigned the website and launched Yalla Crown, a new membership tier.",
+            "Folded the Car24 platform into the same journey without seams."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Yalla%20Drive%20case%20study", cta:"Request the case study" },
+
+  { year:"2025", slug:"fabric-ai", range:"Jul \u2013 Nov 2025", label:"Fabric AI", short:"Fabric AI", hue:225,
+    title:"Fabric AI hiring platform", role:"Founding UX Designer",
+    points:["First designer: student onboarding through to completed AI interview.",
+            "Designed cheating detection and the recruiter report panel."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Fabric%20AI%20case%20study", cta:"Request the case study" },
+
+  /* TODO \u2014 Journeybuilder is the one product with no specific detail on the CV.
+     These two lines are the role-level description, not the project. Replace them. */
+  { year:"2026", slug:"journeybuilder", range:"Dec 2025 \u2013 present", label:"Starweaver", short:"Journeybuilder", hue:255,
+    title:"Journeybuilder", role:"Senior UX Designer",
+    points:["One of three products in the core AI ecosystem I lead design strategy for.",
+            "Owned end to end, from discovery and research through high-fidelity handoff."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Journeybuilder%20case%20study", cta:"Request the case study" },
+
+  { year:"2026", slug:"designpilot", range:"Dec 2025 \u2013 present", label:"Starweaver", short:"DesignPilot", hue:290,
+    title:"DesignPilot's generative interface", role:"Senior UX Designer",
+    points:["Architected the interface so instructional designers get guided flows.",
+            "Turned prompt engineering into something nobody has to learn first."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=DesignPilot%20case%20study", cta:"Request the case study" },
+
+  { year:"2026", slug:"boostr", range:"Dec 2025 \u2013 present", label:"Starweaver", short:"Boostr", hue:320,
+    title:"Boostr at enterprise scale", role:"Senior UX Designer",
+    points:["Partnered with product and engineering to align the product with enterprise scale.",
+            "Mentored a cross-functional team through discovery, research and handoff."],
+    link:"mailto:Zeeshanze19@gmail.com?subject=Boostr%20case%20study", cta:"Request the case study" },
+];
+
+const life = [
+  // GUESS — only the date is real
+  { year:"2020", slug:"life-school", range:"2020", label:"School ends", hue:0,
+    title:"School finished into a year that hadn't opened",
+    tale:"I got out of school in 2020, which turned out to be a year with nowhere to go. No campus, no plan, a lot of hours. I filled them making things on a screen. There was never a moment where I decided to become a designer — there was just a long stretch where making things was the only thing available.",
+    shift:"I found the work before I found the word for it." },
+
+  // GUESS — the courses are real, the story around them is not
+  { year:"2021", slug:"life-self-taught", range:"2021", label:"No design school", hue:40,
+    title:"Nobody taught me this",
+    tale:"I don't have a design degree. What I have is a lot of hours, a Don Norman course I took far too seriously, and the very particular discipline of being the only person who would notice if I stopped. I still think that's the best thing about this field — it lets you in if you actually do the work.",
+    shift:"Nobody was going to hand me a curriculum, so I stopped waiting for one." },
+
+  // GUESS — the city and the 500 assets are real
+  { year:"2022", slug:"life-bangalore", range:"2022", label:"Bangalore", hue:90,
+    title:"First city, first job, no idea",
+    tale:"Bangalore taught me more about deadlines than about design. Five hundred assets in four months will do that. I was fast and shallow and I knew it — I could make almost anything look finished, and I couldn't yet tell you whether it should exist at all.",
+    shift:"Looking finished and being finished are not the same thing." },
+
+  // GUESS
+  { year:"2023", slug:"life-decorating", range:"2023", label:"The turn", hue:150,
+    title:"The year I stopped decorating",
+    tale:"Somewhere in eighteen months at Zersys I stopped being the person who made it look nice and became one of the people in the room when it got decided. I don't think of that as a promotion. I think of it as the point where I started actually liking the job.",
+    shift:"I'd rather argue about what we're building than about the padding." },
+
+  // GUESS
+  { year:"2024", slug:"life-alone", range:"2024", label:"On my own", hue:205,
+    title:"The first time I worked without a salary",
+    tale:"I took my first contract and found out I could live on it. Contracting changes your relationship with the work — you're not defending one decision for two years, you're making it well and then leaving. It made me more honest and a lot less precious.",
+    shift:"You get braver about the work when you're not also protecting a chair." },
+
+  // GUESS
+  { year:"2025", slug:"life-only-designer", range:"2025", label:"Alone in the file", hue:265,
+    title:"Being the only designer in the building",
+    tale:"Founding designer means nobody checks your work. That's frightening for about a month and then it's the best thing that has happened to me. I found out which parts of my process I actually believe in, and which parts I'd absorbed from somebody else's slide deck.",
+    shift:"I learned the difference between my taste and my habits." },
+
+  // GUESS
+  { year:"2026", slug:"life-now", range:"Now", label:"Saying it out loud", hue:320,
+    title:"Explaining it to someone else",
+    tale:"Mentoring is the first time I've had to say out loud why I do things, and half the time I can't — which is useful information. Four years in, my honest position is that I'm still working most of it out. I just have much better questions than I started with.",
+    shift:"Being able to explain it is the last part of knowing it.",
+    link:"mailto:Zeeshanze19@gmail.com", cta:"Say hello" },
+];
+
+
+/* ---------------------------------------------------------------------
+   FUN-FACT SPOTS
+   Little markers between the year stops. Hover (or tap) one and it
+   shows a fact. `after` = which stop it follows, `t` = how far into
+   that gap (0–1). Add or remove freely — the arc rebuilds itself.
+
+   Everything below is TRUE and comes straight off your CV. They're the
+   most interesting things I could verify, but they're still work facts.
+   Swap some out for genuinely personal ones — what you listen to while
+   designing, the thing you can't stop redesigning in your head, a
+   hobby, a bad habit. That's what makes this bit fun.
+   --------------------------------------------------------------------- */
+const ICONS = {
+  bolt:  'M13 2 5 14h6l-1 8 9-12h-6z',
+  clock: 'M12 3a9 9 0 100 18 9 9 0 000-18z M12 7v5l3.5 2',
+  wheel: 'M12 3a9 9 0 100 18 9 9 0 000-18z M12 9a3 3 0 100 6 3 3 0 000-6z',
+  gauge: 'M3 12h18 M7 9v6 M12 8v8 M17 9v6',
+  target:'M12 3a9 9 0 100 18 9 9 0 000-18z M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z M12 11.2a.8.8 0 100 1.6.8.8 0 000-1.6z',
+  eye:   'M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z M12 9a3 3 0 100 6 3 3 0 000-6z',
+  star:  'M12 3.2l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.6l6-.8z',
+  arrow: 'M6 18 18 6 M10 6h8v8',
+  pin:   'M12 21.5s6.8-6.2 6.8-11.5a6.8 6.8 0 10-13.6 0c0 5.3 6.8 11.5 6.8 11.5z M12 7.5a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2z',
+  flag:  'M5.5 21.5V3 M5.5 3.5h12l-2.6 4.2 2.6 4.3h-12z',
+  award: 'M12 3.5a5 5 0 100 10 5 5 0 000-10z M9 14l-1.6 7L12 18.7 16.6 21 15 14',
+  spark: 'M12 2.5l1.9 5.4 5.4 1.9-5.4 1.9L12 17.1l-1.9-5.4L4.7 9.8l5.4-1.9z',
+};
+
+const workSpots = [
+  { after:0,  t:.5, icon:'bolt',   text:"Roughly four finished assets a day for four months straight." },
+  { after:1,  t:.5, icon:'clock',  text:"I once designed for a kitchen that had ten minutes to reach you." },
+  { after:3,  t:.5, icon:'target', text:"Two products I built from zero launched on their original date." },
+  { after:4,  t:.5, icon:'wheel',  text:"Three of my clients build motorcycles: Bajaj, Kawasaki and KTM." },
+  { after:6,  t:.5, icon:'gauge',  text:"Longest project: eighteen months. Shortest: three." },
+  { after:8,  t:.5, icon:'eye',    text:"I've designed an AI interview \u2014 and the system that catches cheating in it." },
+];
+
+const lifeSpots = [
+  { after:0, t:.5, icon:'star',  text:"Top 10% in both design courses I've taken." },
+  { after:1, t:.5, icon:'spark', text:"92.5% on the Google UX foundations course." },
+  { after:2, t:.5, icon:'pin',   text:"Two cities so far: Bangalore, then Lucknow." },
+  { after:3, t:.5, icon:'award', text:"There's an award on my shelf called \u201cWalk the Extra Mile\u201d." },
+  { after:4, t:.5, icon:'flag',  text:"I've been a company's very first designer." },
+  { after:5, t:.5, icon:'arrow', text:"I started in Illustrator making posters. Now I design AI tools." },
+];
+
+const tracks = { work: work, about: life };
+const spotsFor = { work: workSpots, about: lifeSpots };
+const STEP = 16;   // degrees between stops
+const FADE = 320;  // ms — matches .panel transition
+const DUR  = 900;  // ms — matches --dur
+
+const wheel   = document.getElementById('wheel');
+const panel   = document.getElementById('panel');
+const knob    = document.getElementById('knob');
+const ticksEl = document.getElementById('ticks');
+const indexEl = document.getElementById('index');
+const bookEl  = document.getElementById('book');
+
+/* ---------------------------------------------------------------
+   CALENDLY — put your own scheduling link here.
+   Any Calendly URL works: /you, /you/30min, /you/intro-call.
+--------------------------------------------------------------- */
+const CALENDLY_URL = 'https://calendly.com/your-handle/30min';
+const tabs = {
+  work:  document.getElementById('tabWork'),
+  about: document.getElementById('tabAbout'),
+  index: document.getElementById('tabIndex'),
+};
+
+let mode = 'work';
+let at = { work: work.length - 1, about: 0 };   // About opens at the start: it's a story
+let sheetOpen = null;   // null | 'index' | 'book'
+let animLock = false;
+let stops = [];
+
+const track  = () => tracks[mode];
+const active = () => at[mode];
+
+/* ---- build the arc for the current track ---- */
+function buildArc(){
+  wheel.textContent = '';
+  const ring = document.createElement('div');
+  ring.className = 'ring';
+  wheel.appendChild(ring);
+
+  track().forEach((item, i) => {
+    const stop = document.createElement('div');
+    stop.className = 'stop';
+    stop.style.transform = 'rotate(' + (i * STEP) + 'deg)';
+
+    const node = document.createElement('div');
+    node.className = 'node';
+    const dot  = document.createElement('div'); dot.className  = 'dot';
+    const yr   = document.createElement('div'); yr.className   = 'yr';   yr.textContent   = item.year;
+    const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = item.short || item.label;
+    const stem = document.createElement('div'); stem.className = 'stem';
+    node.append(dot, yr, hint, stem);
+    node.addEventListener('click', () => go(i));
+
+    stop.appendChild(node);
+    wheel.appendChild(stop);
+  });
+
+  const TICKS_PER_GAP = 12;
+  for (let i = 0; i < track().length - 1; i++){
+    for (let k = 1; k <= TICKS_PER_GAP; k++){
+      const t = document.createElement('div');
+      t.className = 'tick';
+      t.style.transform = 'rotate(' + (i * STEP + STEP * (k / (TICKS_PER_GAP + 1))) + 'deg)';
+      t.appendChild(document.createElement('i'));
+      wheel.appendChild(t);
+    }
+  }
+  (spotsFor[mode] || []).forEach(sp => {
+    if (sp.after >= track().length - 1) return;      // no gap to sit in
+    const angle = (sp.after + Math.min(Math.max(sp.t, .05), .95)) * STEP;
+
+    const el = document.createElement('button');
+    el.className = 'spot';
+    el.type = 'button';
+    el.tabIndex = -1;                                 // same fact is listed in Index
+    el.setAttribute('aria-hidden', 'true');
+    el.style.transform = 'rotate(' + angle + 'deg)';
+    el.style.setProperty('--a', angle + 'deg');
+
+    const pin = document.createElement('span');
+    pin.className = 'pin';
+
+    const ico = document.createElement('i');
+    ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+                    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<path d="' + (ICONS[sp.icon] || ICONS.spark) + '"/></svg>';
+
+    const fact = document.createElement('span');
+    fact.className = 'fact';
+    fact.textContent = sp.text;
+
+    pin.append(ico, fact);
+    el.appendChild(pin);
+    el.addEventListener('pointerenter', () => nudgeFact(el));
+    el.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const wasOn = el.classList.contains('on');
+      closeSpots();
+      nudgeFact(el);
+      el.classList.toggle('on', !wasOn);              // tap-to-toggle for touch
+    });
+    wheel.appendChild(el);
+  });
+
+  stops = [...wheel.querySelectorAll('.stop')];
+  ticksEl.setAttribute('aria-valuemax', track().length);
+  ticksEl.setAttribute('aria-label', mode === 'about' ? 'Personal timeline' : 'Career timeline');
+}
+
+/* ---- render ---- */
+function setHue(deg){ document.documentElement.style.setProperty('--hue', deg + 'deg'); }
+
+function render(){
+  const i = active(), item = track()[i], isAbout = mode === 'about';
+  const link = document.getElementById('pLink');
+
+  panel.classList.toggle('about', isAbout);
+  document.getElementById('pRange').textContent =
+    isAbout ? item.range : item.range + ' \u00b7 ' + item.label;
+  document.getElementById('pTitle').textContent = item.title;
+
+  if (isAbout){
+    document.getElementById('pTale').textContent = item.tale;
+    document.getElementById('pShiftText').textContent = item.shift;
+    link.hidden = !item.link;
+    if (item.link){ link.textContent = item.cta; link.href = item.link; }
+  } else {
+    const roleEl = document.getElementById('pRole');
+    roleEl.textContent = '';
+    const b = document.createElement('b');
+    b.textContent = item.role;
+    roleEl.append(b, ' \u00b7 ' + item.label);
+
+    const list = document.getElementById('pPoints');
+    list.textContent = '';
+    item.points.forEach(text => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      list.appendChild(li);
+    });
+    link.hidden = false;
+    link.textContent = item.cta;
+    link.href = item.link;
+  }
+
+  document.getElementById('count').textContent =
+    String(i + 1).padStart(2, '0') + ' / ' + String(track().length).padStart(2, '0');
+  knob.textContent = item.short || item.year;
+  setHue(item.hue);
+  stops.forEach((st, k) => st.classList.toggle('active', k === i));
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = i === track().length - 1;
+  ticksEl.setAttribute('aria-valuenow', i + 1);
+  ticksEl.setAttribute('aria-valuetext', item.range + ' \u2014 ' + item.title);
+  positionKnob(i);
+}
+
+function positionKnob(i){
+  const w = ticksEl.clientWidth, kw = knob.offsetWidth;
+  const pad = kw / 2 + 6;
+  const n = track().length;
+  knob.style.left = (pad + (w - pad * 2) * (n === 1 ? 0 : i / (n - 1))) + 'px';
+}
+
+function setHash(slug){ try { history.replaceState(null, '', '#' + slug); } catch (_) {} }
+
+function spin(){
+  wheel.style.transform = 'rotate(' + (-active() * STEP) + 'deg)';
+  // counter-rotation for the fact pins; transitions in step with the wheel
+  wheel.style.setProperty('--spin', (active() * STEP) + 'deg');
+}
+
+/* keep a fact card inside the viewport when its spot sits near an edge */
+function nudgeFact(el){
+  const fact = el.querySelector('.fact');
+  fact.style.setProperty('--nudge', '0px');
+  const r = fact.getBoundingClientRect(), pad = 12;
+  let dx = 0;
+  if (r.left < pad) dx = pad - r.left;
+  else if (r.right > window.innerWidth - pad) dx = (window.innerWidth - pad) - r.right;
+  fact.style.setProperty('--nudge', Math.round(dx) + 'px');
+}
+
+function closeSpots(){
+  wheel.querySelectorAll('.spot.on').forEach(el => el.classList.remove('on'));
+}
+
+function repaint(){
+  panel.classList.add('out');
+  setTimeout(() => { render(); panel.classList.remove('out'); }, FADE);
+}
+
+function go(i){
+  if (i === active() || i < 0 || i >= track().length || animLock) return;
+  closeSpots();
+  animLock = true;
+  at[mode] = i;
+  spin();
+  repaint();
+  setTimeout(() => { animLock = false; }, DUR);
+  setHash(track()[i].slug);
+}
+
+/* ---- controls ---- */
+document.getElementById('prev').addEventListener('click', () => go(active() - 1));
+document.getElementById('next').addEventListener('click', () => go(active() + 1));
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sheetOpen){ closeSheet(); return; }
+  if (sheetOpen) return;
+  switch (e.key){
+    case 'ArrowRight': case 'ArrowUp':   go(active() + 1); break;
+    case 'ArrowLeft':  case 'ArrowDown': go(active() - 1); break;
+    case 'Home': go(0); break;
+    case 'End':  go(track().length - 1); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+
+let scrollAcc = 0, scrollCooldown = false;
+window.addEventListener('wheel', e => {
+  if (sheetOpen || e.ctrlKey) return;   // let pinch-zoom through
+  e.preventDefault();
+  if (scrollCooldown || animLock) return;
+  const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  scrollAcc += d;
+  if (Math.abs(scrollAcc) > 60){
+    go(active() + (scrollAcc > 0 ? 1 : -1));
+    scrollAcc = 0; scrollCooldown = true;
+    setTimeout(() => { scrollCooldown = false; }, 700);
+  }
+}, { passive:false });
+
+let touchY = null, touchX = null;
+window.addEventListener('touchstart', e => {
+  touchY = e.touches[0].clientY; touchX = e.touches[0].clientX;
+}, { passive:true });
+window.addEventListener('touchend', e => {
+  if (touchY === null || sheetOpen) return;
+  const dy = touchY - e.changedTouches[0].clientY;
+  const dx = touchX - e.changedTouches[0].clientX;
+  const d = Math.abs(dy) > Math.abs(dx) ? dy : dx;
+  if (Math.abs(d) > 50) go(active() + (d > 0 ? 1 : -1));
+  touchY = touchX = null;
+}, { passive:true });
+
+window.addEventListener('resize', () => positionKnob(active()));
+
+/* ---- scrubber ---- */
+let scrubbing = false;
+
+function indexFromX(clientX){
+  const r = ticksEl.getBoundingClientRect();
+  const pad = knob.offsetWidth / 2 + 6;
+  const n = track().length;
+  const t = (clientX - r.left - pad) / (r.width - pad * 2);
+  return Math.max(0, Math.min(n - 1, Math.round(t * (n - 1))));
+}
+
+function scrubTo(i){
+  if (i === active()) return;
+  at[mode] = i;
+  wheel.classList.add('fast'); knob.classList.add('fast');
+  spin();
+  panel.classList.add('out');
+  clearTimeout(scrubTo._t);
+  scrubTo._t = setTimeout(() => {
+    render(); panel.classList.remove('out'); setHash(track()[i].slug);
+  }, 150);
+}
+
+ticksEl.addEventListener('pointerdown', e => {
+  scrubbing = true;
+  ticksEl.setPointerCapture(e.pointerId);
+  scrubTo(indexFromX(e.clientX));
+});
+ticksEl.addEventListener('pointermove', e => { if (scrubbing) scrubTo(indexFromX(e.clientX)); });
+function endScrub(){
+  if (!scrubbing) return;
+  scrubbing = false;
+  setTimeout(() => { wheel.classList.remove('fast'); knob.classList.remove('fast'); }, 400);
+}
+ticksEl.addEventListener('pointerup', endScrub);
+ticksEl.addEventListener('pointercancel', endScrub);
+
+/* ---- views ---- */
+function paintTabs(name){
+  for (const key in tabs){
+    const on = key === name;
+    tabs[key].classList.toggle('on', on);
+    tabs[key].setAttribute('aria-pressed', String(on));
+  }
+}
+
+function setMode(next){
+  closeSheet({ silent:true });
+  paintTabs(next);
+  if (next === mode) return;
+  mode = next;
+  buildArc();
+  wheel.classList.add('fast');
+  spin();
+  setTimeout(() => wheel.classList.remove('fast'), 450);
+  repaint();
+  setHash(track()[active()].slug);
+}
+
+const sheets = { index: indexEl, book: bookEl };
+
+function openSheet(which){
+  if (sheetOpen && sheetOpen !== which) closeSheet({ silent:true });
+  sheetOpen = which;
+  sheets[which].classList.add('open');
+  sheets[which].setAttribute('aria-hidden', 'false');
+  document.body.classList.add('sheet-open');
+  paintTabs(which === 'index' ? 'index' : mode);
+  if (which === 'book'){
+    mountCalendly();
+    const h = bookEl.querySelector('h2');
+    h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll:true });
+  }
+  syncCta();
+}
+
+function closeSheet(opts){
+  if (!sheetOpen) return;
+  const el = sheets[sheetOpen];
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden', 'true');
+  const wasBook = el === bookEl;
+  sheetOpen = null;
+  document.body.classList.remove('sheet-open');
+  if (!(opts && opts.silent)) paintTabs(mode);
+  syncCta();
+  if (wasBook && !(opts && opts.silent)) document.getElementById('ctaBook').focus();
+}
+
+function syncCta(){
+  const cta = document.getElementById('ctaBook');
+  cta.setAttribute('aria-expanded', sheetOpen === 'book' ? 'true' : 'false');
+  cta.classList.toggle('on', sheetOpen === 'book');
+}
+
+/* Calendly's widget script is ~90kb and sets cookies, so it only loads if
+   someone actually opens this sheet — not on every page view. */
+let calMounted = false;
+function mountCalendly(){
+  if (calMounted) return;
+  calMounted = true;
+  const box = document.getElementById('cal');
+
+  /* Calendly reads these off the URL and repaints its own UI, which is how the
+     embed ends up in our greys instead of its default blue-on-white. */
+  const styled = CALENDLY_URL
+    + (CALENDLY_URL.includes('?') ? '&' : '?')
+    + 'hide_gdpr_banner=1'
+    + '&background_color=e8e9ea'
+    + '&text_color=3f474e'
+    + '&primary_color=5b6670';
+
+  const inject = () => {
+    if (!window.Calendly) return fallback();
+    window.Calendly.initInlineWidget({ url: styled, parentElement: box });
+    box.classList.add('ready');
+  };
+
+  const fallback = () => {
+    box.classList.add('ready', 'failed');
+    box.innerHTML = '<p class="note">The calendar didn\'t load \u2014 an ad blocker will do that. '
+      + 'Email me at <a href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a> '
+      + 'and we\'ll sort a time that way.</p>';
+  };
+
+  const s = document.createElement('script');
+  s.src = 'https://assets.calendly.com/assets/external/widget.js';
+  s.async = true;
+  s.onload = inject;
+  s.onerror = fallback;
+  document.head.appendChild(s);
+}
+
+tabs.work.addEventListener('click',  () => setMode('work'));
+tabs.about.addEventListener('click', () => setMode('about'));
+tabs.index.addEventListener('click', () => (sheetOpen === 'index' ? closeSheet() : openSheet('index')));
+
+document.getElementById('ctaBook').addEventListener('click', e => {
+  e.preventDefault();
+  sheetOpen === 'book' ? closeSheet() : openSheet('book');
+});
+
+document.addEventListener('click', closeSpots);
+
+document.querySelectorAll('.row').forEach(row => {
+  row.addEventListener('click', e => {
+    e.preventDefault();
+    setMode('work');
+    go(Number(row.dataset.go));
+  });
+});
+
+/* every spot also lives in the Index as plain text — the arc pins are
+   mouse/touch sugar, this is the version keyboards and screen readers get */
+const oddsList = document.getElementById('oddsList');
+[...workSpots, ...lifeSpots].forEach(sp => {
+  const li = document.createElement('li');
+  li.textContent = sp.text;
+  oddsList.appendChild(li);
+});
+
+/* ---- boot ---- */
+const hash = location.hash.slice(1);
+['work','about'].forEach(name => {
+  const i = tracks[name].findIndex(x => x.slug === hash);
+  if (i > -1){ mode = name; at[name] = i; }
+});
+paintTabs(mode);
+buildArc();
+render();
+spin();
+requestAnimationFrame(() => positionKnob(active()));
+if (document.fonts) document.fonts.ready.then(() => positionKnob(active()));
+</script>
+</body>
+</html>
