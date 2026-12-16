@@ -676,13 +676,7 @@
 
    WORK  — seven roles. Every date, company and project is from the CV.
 
-   LIFE  — the About track. This is YOUR story and I don't know it.
-           Only these are facts: you finished school in 2020, your first
-           job began March 2022, and the cities are Bangalore then Lucknow.
-           EVERYTHING ELSE BELOW IS INVENTED — the voice, the opinions,
-           the feelings, the "I was fast and shallow" line. It is a shape
-           for you to write into, not a description of you. Every chapter
-           tagged  // GUESS  needs replacing before this goes live.
+   LIFE  — an About timeline grounded in the portfolio’s career history.
    ===================================================================== */
 
 const work = [
@@ -762,47 +756,40 @@ const work = [
 ];
 
 const life = [
-  // GUESS — only the date is real
-  { year:"2020", slug:"life-school", range:"2020", label:"School ends", hue:0,
-    title:"School finished into a year that hadn't opened",
-    tale:"I got out of school in 2020, which turned out to be a year with nowhere to go. No campus, no plan, a lot of hours. I filled them making things on a screen. There was never a moment where I decided to become a designer — there was just a long stretch where making things was the only thing available.",
-    shift:"I found the work before I found the word for it." },
+  { year:"2020", slug:"life-school", range:"2020", label:"After school", hue:0,
+    title:"Where it started",
+    tale:"I finished school in 2020. I didn’t take the design-school route. The next chapter was learning design on my own.",
+    shift:"High school to self-directed learning." },
 
-  // GUESS — the courses are real, the story around them is not
-  { year:"2021", slug:"life-self-taught", range:"2021", label:"No design school", hue:40,
-    title:"Nobody taught me this",
-    tale:"I don't have a design degree. What I have is a lot of hours, a Don Norman course I took far too seriously, and the very particular discipline of being the only person who would notice if I stopped. I still think that's the best thing about this field — it lets you in if you actually do the work.",
-    shift:"Nobody was going to hand me a curriculum, so I stopped waiting for one." },
+  { year:"2021", slug:"life-self-taught", range:"2021", label:"Self-taught", hue:40,
+    title:"Learning design on my own",
+    tale:"I took courses in UX foundations and design thinking. They gave me a way to look beyond how a screen looks and ask what someone needs it to do.",
+    shift:"Courses in UX and design thinking." },
 
-  // GUESS — the city and the 500 assets are real
-  { year:"2022", slug:"life-bangalore", range:"2022", label:"Bangalore", hue:90,
-    title:"First city, first job, no idea",
-    tale:"Bangalore taught me more about deadlines than about design. Five hundred assets in four months will do that. I was fast and shallow and I knew it — I could make almost anything look finished, and I couldn't yet tell you whether it should exist at all.",
-    shift:"Looking finished and being finished are not the same thing." },
+  { year:"2022", slug:"life-bangalore", range:"2022", label:"Visual design", hue:90,
+    title:"Starting in visual design",
+    tale:"I started with posters, branding, and promotional work at Class Plus. At Zzup, I worked on both the delivery app and the illustrations for the brand.",
+    shift:"From marketing graphics to working on an app." },
 
-  // GUESS
-  { year:"2023", slug:"life-decorating", range:"2023", label:"The turn", hue:150,
-    title:"The year I stopped decorating",
-    tale:"Somewhere in eighteen months at Zersys I stopped being the person who made it look nice and became one of the people in the room when it got decided. I don't think of that as a promotion. I think of it as the point where I started actually liking the job.",
-    shift:"I'd rather argue about what we're building than about the padding." },
+  { year:"2023", slug:"life-decorating", range:"2023", label:"Product design", hue:150,
+    title:"From screens to product decisions",
+    tale:"At Zersys, I worked on InGame from discovery to launch. User interviews and competitor research helped me decide what belonged in the first version, before I mapped out the screens.",
+    shift:"From research and scope to a shipped product." },
 
-  // GUESS
-  { year:"2024", slug:"life-alone", range:"2024", label:"On my own", hue:205,
-    title:"The first time I worked without a salary",
-    tale:"I took my first contract and found out I could live on it. Contracting changes your relationship with the work — you're not defending one decision for two years, you're making it well and then leaving. It made me more honest and a lot less precious.",
-    shift:"You get braver about the work when you're not also protecting a chair." },
+  { year:"2024", slug:"life-alone", range:"2024", label:"Live shopping", hue:205,
+    title:"Designing a live shopping experience",
+    tale:"At Vizal AI, I worked on a shopping flow where customers could talk to a sales rep over live video. I also helped define how the AI assistant would fit into that experience.",
+    shift:"From static product pages to live conversations." },
 
-  // GUESS
-  { year:"2025", slug:"life-only-designer", range:"2025", label:"Alone in the file", hue:265,
-    title:"Being the only designer in the building",
-    tale:"Founding designer means nobody checks your work. That's frightening for about a month and then it's the best thing that has happened to me. I found out which parts of my process I actually believe in, and which parts I'd absorbed from somebody else's slide deck.",
-    shift:"I learned the difference between my taste and my habits." },
+  { year:"2025", slug:"life-only-designer", range:"2025", label:"Membership", hue:265,
+    title:"Making membership part of the journey",
+    tale:"At Eighteen Pixels, I worked on the ADA Chicken app and Yalla Drive. Both had a membership piece, but the surrounding experiences were different: ordering food and booking a car.",
+    shift:"From individual screens to membership flows." },
 
-  // GUESS
-  { year:"2026", slug:"life-now", range:"Now", label:"Saying it out loud", hue:320,
-    title:"Explaining it to someone else",
-    tale:"Mentoring is the first time I've had to say out loud why I do things, and half the time I can't — which is useful information. Four years in, my honest position is that I'm still working most of it out. I just have much better questions than I started with.",
-    shift:"Being able to explain it is the last part of knowing it.",
+  { year:"2026", slug:"life-now", range:"Now", label:"Starweaver", hue:320,
+    title:"Designing AI products at Starweaver",
+    tale:"Today I work with product and engineering on AI tools. On DesignPilot, I helped turn open-ended prompting into a guided flow for instructional designers.",
+    shift:"From a blank prompt to a guided design flow.",
     link:"mailto:Zeeshanze19@gmail.com", cta:"Say hello" },
 ];
 
