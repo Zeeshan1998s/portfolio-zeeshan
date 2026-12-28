@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#e8e9ea">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Zeeshan Mohd — Senior UX Designer">
-<meta property="og:description" content="Four years designing AI products, 0→1 platforms and consumer apps. Currently leading design for Starweaver's AI ecosystem.">
+<meta property="og:description" content="Four years designing AI products, 0→1 platforms and consumer apps. Currently designing learning and coaching products at Starweaver.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23e8e9ea'/><text x='16' y='23' font-family='sans-serif' font-size='20' font-weight='300' fill='%233f474e' text-anchor='middle'>z</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -2 66 66'><!--zmark--><path d='M32 8.5A40.08 40.08 0 0 0 2 22A20 20 0 0 0 22.81 27M32 8.5A40.08 40.08 0 0 1 62 22A20 20 0 0 1 41.19 27M32 8.5A31 31 0 0 1 32 53A31 31 0 0 1 32 8.5Z' fill='none' stroke='%233f474e' stroke-width='3.6' stroke-linejoin='round'/><path d='M22.71 28A19.19 19.19 0 0 1 41.29 28A31 31 0 0 1 41.33 33A19.35 19.35 0 0 0 22.67 33A31 31 0 0 1 22.71 28ZM23.45 38A16.45 16.45 0 0 1 40.55 38A31 31 0 0 1 38.89 43A11.09 11.09 0 0 0 25.11 43A31 31 0 0 1 23.45 38Z' fill='%233f474e'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gantari:wght@200;300;400&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -65,15 +65,6 @@
     padding:26px 36px;gap:16px;
   }
   .logo{display:flex;align-items:baseline;gap:14px;color:var(--ink-strong);text-decoration:none}
-  .logo .mark{
-    font-family:'Gantari',sans-serif;font-weight:200;font-size:44px;line-height:.8;
-    letter-spacing:-.03em;
-  }
-  .logo .mark em{font-style:normal;font-weight:300;position:relative}
-  .logo .mark em::after{
-    content:"";position:absolute;left:-6%;top:48%;width:112%;height:1px;
-    background:currentColor;transform:rotate(-24deg);
-  }
   .logo small{font-size:12.5px;line-height:1.3;color:var(--ink);max-width:130px;display:block}
 
   .toggle{
@@ -379,7 +370,6 @@
   @media (max-width:820px){
     :root{--R:900px;--arc-top:210px}
     .logo small{display:none}
-    .logo .mark{font-size:38px}
     header{padding:16px;gap:10px;flex-wrap:wrap}
     .toggle{position:static;transform:none;order:3;width:100%;justify-content:center}
     .toggle button{padding:9px 16px;font-size:14px}
@@ -438,107 +428,481 @@
   :is(.nav,.toggle button,.view,.cta a,.ticks,.row,.site,.logo):focus-visible{
     outline:2px solid var(--ink-strong);outline-offset:3px;border-radius:8px;
   }
+
+  /* =====================================================================
+     VIEWS. Work and About are the fixed arc. Shelf, Case and Index scroll.
+     ===================================================================== */
+  .arc,.stage,.bar{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
+  body:is([data-view=work],[data-view=about]) :is(.arc,.stage,.bar){opacity:1;visibility:visible}
+  body:not([data-view=work],[data-view=about]) :is(.arc .node,.stage > *,.bar > *,.scrub > *){pointer-events:none}
+  .page{
+    position:fixed;inset:0;z-index:10;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease;
+  }
+  .page.open{opacity:1;visibility:visible}
+  .page:focus{outline:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 36px}
+  /* content fades under the fixed header instead of colliding with it */
+  body:not([data-view=work],[data-view=about]) header::before{
+    content:"";position:absolute;inset:0 0 -26px;z-index:-1;pointer-events:none;
+    background:linear-gradient(var(--bg) 62%,rgba(232,233,234,0));
+  }
+  .page h1{max-width:none;margin:0}
+  .page h2{
+    font-family:'Gantari',sans-serif;font-weight:200;font-size:clamp(28px,3.6vw,46px);
+    line-height:1.12;letter-spacing:-.01em;color:var(--ink-strong);
+  }
+  .sub{font-size:16px;line-height:1.6;max-width:54ch;margin-top:12px}
+  .chip{
+    display:inline-block;font-size:12.5px;line-height:1;color:var(--ink-strong);
+    background:rgba(255,255,255,.75);border-radius:99px;padding:7px 12px;
+  }
+
+  /* ---------- about and shared pieces ---------- */
+  .hello{padding:170px 0 54px;text-align:center}
+  .hello h1{max-width:19ch;margin:0 auto}
+  .hello p{font-size:17px;line-height:1.6;max-width:50ch;margin:24px auto 0}
+  .art{position:relative;overflow:hidden;aspect-ratio:16/10;background:#dfe2e4}
+  .art::before{
+    content:"";position:absolute;inset:-10%;filter:blur(34px) hue-rotate(var(--h,0deg));
+    background:
+      radial-gradient(45% 60% at 12% 88%,rgba(255,140,60,.8),transparent 70%),
+      radial-gradient(42% 60% at 40% 100%,rgba(255,90,200,.65),transparent 70%),
+      radial-gradient(50% 65% at 72% 92%,rgba(120,180,255,.75),transparent 70%);
+  }
+  .art svg,.art img{position:absolute;inset:0;width:100%;height:100%}
+  .art img{object-fit:cover}
+  .art .chip{position:absolute;right:16px;top:16px}
+  .foot{
+    margin-top:96px;padding:40px 0 60px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;
+  }
+  .foot p{font-family:'Gantari',sans-serif;font-weight:300;font-size:22px;color:var(--ink-strong)}
+  .foot nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+  .foot nav a{color:var(--ink-strong);font-size:15px;padding:10px 0;text-underline-offset:4px;text-decoration-color:var(--line)}
+
+  /* ---------- shelf: books stand on the same arc as the timeline ---------- */
+  .shelf-top{padding-top:138px;text-align:center}
+  .shelf-top .sub{margin-inline:auto}
+  .rack{--RR:1300px;position:relative;height:376px;margin-top:4px;touch-action:pan-y;overflow:hidden;
+    -webkit-mask:linear-gradient(to right,transparent calc(50% - 450px),#000 calc(50% - 330px) calc(50% + 330px),transparent calc(50% + 450px));
+    mask:linear-gradient(to right,transparent calc(50% - 450px),#000 calc(50% - 330px) calc(50% + 330px),transparent calc(50% + 450px))}
+  .rack .rim{
+    position:absolute;left:50%;top:300px;width:calc(var(--RR)*2);height:calc(var(--RR)*2);
+    margin-left:calc(var(--RR)*-1);border-radius:50%;
+    border:1px solid #fff;box-shadow:0 0 0 1px rgba(120,128,135,.14);
+  }
+  .bk{
+    position:absolute;left:50%;top:calc(300px + var(--RR));width:0;height:0;border:0;background:none;padding:0;
+    transform:rotate(calc(var(--a) + var(--drag,0deg)));transition:transform var(--dur) var(--ease);cursor:pointer;font:inherit;user-select:none;-webkit-user-select:none;
+  }
+  .rack{cursor:grab}
+  .rack.drag,.rack.drag .bk{cursor:grabbing}
+  .rack.drag .bk{transition:none}
+  .bk .body{
+    position:absolute;left:0;bottom:var(--RR);height:var(--bh);width:var(--bw);
+    transform:translateX(-50%);border-radius:4px 4px 2px 2px;background:var(--c);color:#333b42;
+    box-shadow:inset 5px 0 0 rgba(255,255,255,.28),inset -1px 0 0 rgba(63,71,78,.14);overflow:hidden;
+    transition:width .6s var(--ease),height .6s var(--ease),bottom .6s var(--ease),transform .7s var(--ease),box-shadow .4s ease;
+  }
+  .bk:hover .body{bottom:calc(var(--RR) + 8px)}
+  .bk.on .body{width:158px;height:232px;bottom:calc(var(--RR) + 12px);
+    box-shadow:inset 7px 0 0 rgba(255,255,255,.28),0 16px 34px rgba(63,71,78,.2)}
+  .bk .spine{
+    position:absolute;inset:14px 0;display:flex;align-items:center;justify-content:center;
+    writing-mode:vertical-rl;font-size:13.5px;font-weight:500;white-space:nowrap;transition:opacity .2s ease;
+  }
+  .bk .cover{
+    position:absolute;left:0;top:0;width:158px;height:232px;padding:20px 16px 16px 22px;text-align:left;
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  .bk .cover b{font-family:'Gantari',sans-serif;font-weight:300;font-size:22px;line-height:1.1}
+  .bk .cover span{font-size:13px;line-height:1.3}
+  .bk .cover svg{width:100%;height:62px}
+  .bk.on .spine{opacity:0}
+  /* the front book opens: the cover turns on its left edge, and both pages show */
+  .rack{--pw:min(216px,calc((100vw - 28px)/2));--ph:264px}
+  .bk .flap,.bk .leaf.r{opacity:0;transition:opacity .3s ease,transform .95s cubic-bezier(.5,.05,.2,1)}
+  .bk.on{z-index:2}
+  .bk.on .body{perspective:1500px;overflow:visible}
+  .bk.on :is(.flap,.leaf.r){opacity:1;transition-delay:.2s,0s}
+  .bk .flap{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d}
+  .bk .cover{width:100%;height:100%;background:var(--c);border-radius:4px;overflow:hidden;box-shadow:inset 7px 0 0 rgba(255,255,255,.28);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .bk .leaf{position:absolute;inset:0;display:grid;place-items:center;background:#fbfbf9;overflow:hidden}
+  .bk .leaf.r{inset:5px 5px 5px 0;border-radius:0 3px 3px 0;background:linear-gradient(to right,rgba(63,71,78,.13),rgba(63,71,78,0) 16%) #fbfbf9}
+  .bk .leaf.r span{width:calc(var(--pw) - 5px);padding:0 18px 0 24px;text-align:left;
+    font-family:'Gantari',sans-serif;font-weight:300;font-size:21px;line-height:1.32;color:var(--ink-strong);
+    opacity:0;transition:opacity .25s ease}
+  .bk .leaf.l{transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;
+    border:5px solid var(--c);border-right:0;background:linear-gradient(to left,rgba(63,71,78,.13),rgba(63,71,78,0) 16%) #fbfbf9}
+  .bk .leaf.l svg{width:62%;height:auto;overflow:visible;fill:none;stroke:var(--ink-strong);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  .bk .leaf.l path{stroke-dasharray:1 1;stroke-dashoffset:1}
+  .bk.on:not(.open):hover .flap{transform:rotateY(-26deg)}
+  .bk.open .body{width:var(--pw);height:var(--ph);transform:translateX(0)}
+  .bk.open:hover .body{bottom:calc(var(--RR) + 12px)}
+  .bk.open .flap{transform:rotateY(-180deg)}
+  .bk.open .leaf.r span{opacity:1;transition:opacity .5s .45s ease}
+  .bk.open .leaf.l path{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s .7s var(--ease)}
+  .bk.long .spine{white-space:normal;text-align:center;font-size:12.5px;line-height:1.25;inset:10px 5px}
+  .bk.long .cover b{font-size:18px;line-height:1.16}
+  .bk.longer .cover b{font-size:16.5px}
+  .bk.longer .cover svg{height:48px}
+  .kinds{display:inline-flex;background:var(--pill);border-radius:999px;padding:4px;margin-top:24px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .kinds[hidden]{display:none}
+  .kinds button{border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .3s ease,color .3s ease}
+  .kinds button.on{background:#5f6a73;color:#fff}
+  .kinds i{font-style:normal;font-size:12.5px;margin-left:3px}
+  .kinds button:focus-visible{outline:2px solid var(--ink-strong);outline-offset:2px}
+  .inside{text-align:center;margin:-34px 0 24px;position:relative;z-index:2}
+  .bk:focus-visible{outline:none}
+  .bk:focus-visible .body{outline:2px solid var(--ink-strong);outline-offset:3px}
+  .read{max-width:620px;margin:0 auto;text-align:center;min-height:96px}
+  .read h3{font-family:'Gantari',sans-serif;font-weight:200;font-size:clamp(26px,3vw,38px);line-height:1.12;color:var(--ink-strong)}
+  .read .by{font-size:15px;margin-top:6px}
+  .read .note{font-family:'Gantari',sans-serif;font-weight:300;font-size:19px;line-height:1.45;color:var(--ink-strong);margin-top:16px}
+  .turn{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:20px}
+  .turn span{min-width:64px;text-align:center;font-size:15px}
+  .band{padding-top:104px}
+  .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:34px}
+  .course{border-radius:28px;overflow:hidden;background:var(--pill);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .course .art{aspect-ratio:4/3}
+  .course .txt{padding:22px 24px 26px}
+  .course h3{font-family:'Gantari',sans-serif;font-weight:300;font-size:22px;line-height:1.22;color:var(--ink-strong)}
+  .course p{font-size:15px;line-height:1.55;margin-top:8px}
+  .off{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:210px;gap:20px;margin-top:34px}
+  .off figure{position:relative;border-radius:28px;overflow:hidden}
+  .off figure:first-child{grid-column:span 2;grid-row:span 2}
+  .off figure:nth-child(2){grid-column:span 2}
+  .off .art{position:absolute;inset:0;aspect-ratio:auto}
+  .off figcaption{
+    position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);z-index:1;font-size:15px;line-height:1.3;
+    color:var(--ink-strong);background:#fff;border-radius:18px;padding:10px 16px;
+  }
+
+  /* ---------- project page ---------- */
+  .case-top{padding:150px 0 36px}
+  .back{border:0;font:inherit;font-size:15px;color:var(--ink-strong);background:var(--pill);border-radius:99px;padding:12px 20px;cursor:pointer;margin-bottom:34px}
+  .back:hover{background:#fff}
+  .case-top h1{max-width:18ch}
+  .big{border-radius:28px;aspect-ratio:1140/520}
+  .case-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:32px 0;border-bottom:1px solid var(--line)}
+  .case-facts dt{font-size:14px}
+  .case-facts dd{font-family:'Gantari',sans-serif;font-weight:300;font-size:20px;color:var(--ink-strong);margin-top:4px}
+  .part{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding:44px 0;border-bottom:1px solid var(--line)}
+  .part h2{font-size:clamp(24px,2.4vw,32px)}
+  .part p{font-size:17px;line-height:1.65;color:var(--ink);max-width:60ch}
+  .part p + p{margin-top:14px}
+  .part .soon{font-size:15px}
+  #book,#index{z-index:15}
+
+  @media (max-width:820px){
+    .wrap{padding:0 20px}
+    .hello{padding:158px 0 36px;text-align:left}
+    .hello h1,.hello p{margin-inline:0}
+    .trio,.part,.case-facts{grid-template-columns:minmax(0,1fr)}
+    .part{gap:14px;padding:34px 0}
+    .case-facts{gap:16px}
+    .art,.big{aspect-ratio:4/3}
+      .shelf-top{padding-top:144px}
+    .rack{--RR:900px;--ph:250px}
+    .kinds button{font-size:14px;padding:9px 11px}
+    .kinds i{display:none}
+    .bk .leaf.r span{font-size:17px;line-height:1.34;padding:0 12px 0 18px}
+    .off{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:180px;gap:12px}
+    .off figcaption{font-size:14px;padding:8px 13px}
+    .band{padding-top:76px}
+    .case-top{padding-top:150px}
+    .foot{margin-top:72px}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
+  :is(.back,.foot a,.sheet a):focus-visible{outline:2px solid var(--ink-strong);outline-offset:3px}
+
+  @media (max-width:820px){.toggle button{padding:9px 14px}}
+  @media (max-width:359px){.kinds button{font-size:13px;padding:9px 8px}}
+
+  /* ---------- the minimal arc ---------- */
+  body[data-track=work]{--arc-top:clamp(196px,31vh,300px)}
+  .mark-line{
+    position:absolute;left:0;top:0;width:112px;height:84px;overflow:visible;cursor:pointer;pointer-events:none;
+    transform:translate(-50%,calc(var(--R)*-1 - 84px - 29px));
+    fill:none;stroke:var(--ink-strong);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .mark-line path{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .3s ease,opacity .3s ease}
+  .stop.active .mark-line path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 1.3s .45s var(--ease),opacity .2s .45s}
+  body[data-track=work] :is(.stop.active .hint,.stem){display:none}
+  body[data-track=work] .spot i{width:7px;height:7px;left:-3.5px;top:-3.5px;border-color:rgba(120,128,135,.5)}
+  body[data-track=work] .spot i::after{content:"";position:absolute;inset:-15px}
+  body[data-track=work] .spot i svg{display:none}
+  body[data-track=work] .spot .fact{bottom:16px}
+  body[data-track=work] .stage{padding:calc(var(--arc-top) + 136px) 24px 110px}
+  body[data-track=work] .stage h1{font-size:clamp(32px,3.9vw,56px);margin:0 auto 14px;max-width:none}
+  body[data-track=work] .role{font-size:16px}
+  body[data-track=work] .role b{font-weight:400;color:inherit}
+  body[data-track=work] .view{margin-top:32px}
+  @media (max-width:820px){
+    body[data-track=work]{--arc-top:clamp(214px,31vh,280px)}
+    .mark-line{width:92px;height:69px;transform:translate(-50%,calc(var(--R)*-1 - 69px - 22px))}
+    body[data-track=work] .stage{padding:calc(var(--arc-top) + 84px) 20px 90px}
+  }
+  @media (max-height:780px){
+    .mark-line{width:92px;height:69px;transform:translate(-50%,calc(var(--R)*-1 - 69px - 22px))}
+    body[data-track=work] .stage{padding-top:calc(var(--arc-top) + 112px)}
+    body[data-track=work] .stage h1{font-size:clamp(30px,3.6vw,46px)}
+    body[data-track=work] .view{margin-top:24px}
+  }
+  body[data-track=work] .points{margin:22px auto 0;gap:8px;max-width:66ch}
+  body[data-track=work] .points li{padding:0;text-align:center;font-size:16px}
+  body[data-track=work] .points li::before{display:none}
+  body[data-track=work] .view{margin-top:28px}
+  @media (max-width:820px){body[data-track=work] .points li{font-size:15px}}
+  @media (max-height:780px){body[data-track=work] .points{margin-top:14px;gap:5px}body[data-track=work] .points li{font-size:15px}body[data-track=work] .view{margin-top:18px}}
+  @media (max-width:820px) and (max-height:780px){body[data-track=work] .stage{padding-top:calc(var(--arc-top) + 78px)}body[data-track=work] .stage h1{font-size:28px;margin-bottom:8px}}
+
+  /* ---------- project pages ---------- */
+  .case-top{padding:150px 0 44px}
+  .case-mark{display:block;width:120px;height:90px;margin:0 0 30px;overflow:visible;
+    fill:none;stroke:var(--ink-strong);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  .case-mark path{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s .15s var(--ease)}
+  .case-mark.drawn path{stroke-dashoffset:0}
+  .lead{font-family:'Gantari',sans-serif;font-weight:300;font-size:clamp(20px,2vw,26px);line-height:1.42;color:var(--ink-strong);max-width:40ch;margin-top:20px}
+  #caseBody{max-width:1040px}
+  .case-facts{border-top:1px solid var(--line)}
+  .case-facts dd{line-height:1.35}
+  .brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:30px 0 4px}
+  .brief dt{font-size:15px;color:#6a747d}
+  .brief dd{font-size:16px;line-height:1.55;color:var(--ink-strong);margin:8px 0 0;max-width:32ch}
+  .shots{display:grid;gap:28px;margin-top:36px;align-items:start}
+  .shots.hero{margin:44px 0 20px}
+  .part.has-shots .shots{grid-column:1/-1;margin-top:8px}
+  .shots.pair{grid-template-columns:1fr 1fr}
+  .shots.pair.small{max-width:900px}
+  .shots.stack{max-width:930px}
+  .shots.phones{grid-template-columns:repeat(3,minmax(0,270px));justify-content:space-between}
+  .shots figure{margin:0;min-width:0}
+  .shot{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(95,106,115,.16),0 18px 40px -28px rgba(50,60,70,.45)}
+  .phones .shot{border-radius:26px}
+  .shot img{display:block;width:100%;height:auto}
+  .shot:focus-visible{outline:2px solid #5f6a73;outline-offset:4px}
+  .tag{font-size:15px;color:#5a646d;margin-bottom:10px}
+  .part p.cap,.cap{font-size:15px;line-height:1.5;color:#5a646d;margin:14px 0 0;max-width:none}
+  .cap.all{grid-column:1/-1;margin-top:-6px}
+  .sample{font-size:15px;color:#5a646d;margin-top:44px;max-width:60ch}
+  #zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:rgba(226,228,229,.97);cursor:zoom-out}
+  #zoom::backdrop{background:none}
+  #zoom>div{width:100%;height:100%;overflow:auto;display:flex;padding:76px 24px 32px;box-sizing:border-box}
+  #zoom img{display:block;margin:auto;flex:none;height:auto;border-radius:12px;box-shadow:0 0 0 1px rgba(95,106,115,.16);cursor:default}
+  @media (min-width:821px){#zoom img{max-width:100%}}
+  #zoom .close{position:fixed;z-index:1;top:18px;right:20px;font:inherit;font-size:16px;color:var(--ink-strong);background:#fff;border:0;border-radius:99px;padding:12px 22px;cursor:pointer}
+  .part p{color:#525c65}
+  .part.wide{display:block}
+  .flow{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:28px;margin-top:40px;position:relative}
+  .flow::before{content:"";position:absolute;left:0;right:0;top:5px;height:2px;background:#fff;box-shadow:0 0 0 .5px rgba(120,128,135,.18)}
+  .flow li{position:relative;padding-top:34px}
+  .flow li::before{content:"";position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#5f6a73}
+  .flow b{display:block;font-family:'Gantari',sans-serif;font-weight:300;font-size:24px;line-height:1.2;color:var(--ink-strong)}
+  .flow span{display:block;font-size:16px;line-height:1.55;margin-top:8px;max-width:30ch;color:#525c65}
+  .grants{width:100%;border-collapse:collapse;margin-bottom:26px;table-layout:fixed}
+  .grants th,.grants td{padding:13px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:400;color:var(--ink-strong)}
+  .grants th[scope=row]{text-align:left}
+  .grants thead td{width:32%}
+  .grants thead th,.grants tbody td{text-align:center}
+  .grants i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(95,106,115,.45);vertical-align:middle}
+  .grants i.yes{background:#5f6a73;border-color:#5f6a73}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #case .foot{margin-top:64px}
+  @media (max-width:820px){
+    .case-top{padding:148px 0 34px}
+    .case-mark{width:96px;height:72px;margin-bottom:24px}
+    .brief{grid-template-columns:1fr;gap:20px}
+    .brief dd{max-width:none}
+    .shots.pair{grid-template-columns:1fr}
+    .shots.phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin-left:calc(-1*var(--gut,20px));margin-right:calc(-1*var(--gut,20px));padding:4px var(--gut,20px) 18px;flex-wrap:nowrap}
+    .shots.phones figure{flex:0 0 66%;scroll-snap-align:center}
+    .shots.phones .cap.all{display:none}
+    #zoom>div{padding:76px 0 24px}
+    #zoom img{border-radius:0;margin:auto}
+    .flow{grid-auto-flow:row;gap:26px;margin-top:26px}
+    .flow::before{left:5px;right:auto;top:6px;bottom:40px;width:2px;height:auto}
+    .flow li{padding:0 0 0 32px}
+    .flow span{max-width:none}
+    .grants thead td{width:30%}
+    .grants th,.grants td{font-size:13px}
+  }
+
+  /* ---------- logo: a bee. One arc makes both wings, and the body hangs from its highest point ---------- */
+  .logo{align-items:center;gap:16px}
+  .bee{display:block;height:42px;width:auto;overflow:visible;fill:none;stroke:var(--ink-strong);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .bee .bands{fill:#5f6a73;stroke:none}
+  .bee .wings{transform-origin:32px 8.5px}
+  @media (hover:hover){.logo:hover .bee .wings{animation:fly .15s ease-in-out 5}}
+  @keyframes fly{50%{transform:scaleY(.66)}}
+  .who-i b{display:block;font-family:'Gantari',sans-serif;font-weight:300;font-size:19px;line-height:1.2;white-space:nowrap}
+  .logo small{max-width:none;white-space:nowrap;margin-top:2px}
+  @media (max-width:820px){.logo{gap:12px}.bee{height:35px}.who-i b{font-size:17px}}
+  @media (max-width:389px){.who-i{display:none}}
+  @media (prefers-reduced-motion:reduce){.bee .wings{animation:none !important}}
+
+  /* ---------- the same bee on the arc. It rests on the selected stop and flies along the curve to the next one ---------- */
+  .flyer{position:absolute;left:50%;top:var(--arc-top);width:0;height:0;z-index:6;transform-origin:0 var(--R);will-change:transform}
+  .flyer>div{position:absolute;left:0;top:0;width:0;height:0}
+  .flyer .bee{position:absolute;left:-19px;top:-12px;width:38px;height:28.5px;stroke-width:2.1}
+  .flyer .body{fill:var(--bg)}
+  .flyer.fly .wings{animation:fly .11s ease-in-out infinite}
+  .stop.active .dot{opacity:0}
+  .dot{transition:background .4s ease,border-color .4s ease,opacity .25s ease}
+  @media (max-width:820px){.flyer .bee{left:-17px;top:-10.7px;width:34px;height:25.5px}}
+  .node .yr{margin-top:19px}
 </style>
 <noscript><style>
-  body{overflow:auto}
-  .stage,.wheel,.bar,.aurora{display:none}
+  html,body{overflow:auto}
+  .page,.arc,.stage,.bar,.aurora,#book{display:none}
   #index{opacity:1;visibility:visible;position:static;padding-top:140px}
 </style></noscript>
 </head>
-<body>
+<body data-view="work" data-track="work">
 
 <div class="aurora" id="aurora"></div>
 <div class="grid"></div>
 
 <header>
-  <a class="logo" href="#boostr">
-    <span class="mark">z<em>ø</em></span>
-    <small>Zeeshan Mohd<br>Senior UX Designer</small>
+  <a class="logo" href="#work" aria-label="Zeeshan Mohd, home">
+    <svg class="bee" id="bee" viewBox="1 7.5 62 46.5" aria-hidden="true"><g class="wings"><path d="M32 8.5A40.08 40.08 0 0 0 2 22A20 20 0 0 0 22.81 27"/><path d="M32 8.5A40.08 40.08 0 0 1 62 22A20 20 0 0 1 41.19 27"/></g><path class="body" d="M32 8.5A31 31 0 0 1 32 53A31 31 0 0 1 32 8.5Z"/><path class="bands" d="M22.71 28A19.19 19.19 0 0 1 41.29 28A31 31 0 0 1 41.33 33A19.35 19.35 0 0 0 22.67 33A31 31 0 0 1 22.71 28ZM23.45 38A16.45 16.45 0 0 1 40.55 38A31 31 0 0 1 38.89 43A11.09 11.09 0 0 0 25.11 43A31 31 0 0 1 23.45 38Z"/></svg>
+    <span class="who-i"><b>Zeeshan Mohd</b><small>Senior UX Designer</small></span>
   </a>
   <div class="toggle" role="group" aria-label="Sections">
-    <button id="tabWork" aria-pressed="true" class="on">Work</button>
-    <button id="tabAbout" aria-pressed="false">About</button>
-    <button id="tabIndex" aria-pressed="false">Index</button>
+    <button data-tab="work" aria-pressed="true" class="on">Work</button>
+    <button data-tab="about" aria-pressed="false">About</button>
+    <button data-tab="shelf" aria-pressed="false">Shelf</button>
+    <button data-tab="resume" aria-pressed="false">Resume</button>
   </div>
   <div class="cta">
-    <!-- href stays a mailto: without JS (or if Calendly is blocked) the button
-         still does something useful instead of dying silently -->
-    <a id="ctaBook" href="mailto:Zeeshanze19@gmail.com" aria-expanded="false" aria-controls="book">Get in touch</a>
+    <a id="ctaBook" href="mailto:Zeeshanze19@gmail.com">Get in touch</a>
     <a class="icon" href="https://www.linkedin.com/in/zee-bee/" target="_blank" rel="noopener" aria-label="LinkedIn profile (opens in a new tab)">&#8599;</a>
   </div>
 </header>
 
-<div class="arc" aria-hidden="true">
-  <div class="wheel" id="wheel">
-    <div class="ring"></div>
+<!-- ================= SHELF ================= -->
+<main class="page" id="shelf" tabindex="-1">
+  <div id="books">
+    <div class="wrap shelf-top">
+      <h2>Books that changed how I work</h2>
+      <div class="kinds" id="kinds" role="group" aria-label="Kinds of books"></div>
+    </div>
+    <div class="rack" id="rack"><div class="rim"></div></div>
+    <div class="wrap">
+      <div class="inside"><button class="view" id="look" type="button">Look inside</button><p class="sr" id="said" aria-live="polite"></p></div>
+      <div class="read" id="read" aria-live="polite"></div>
+      <div class="turn">
+        <button class="nav" id="bPrev" aria-label="Previous book">&#8592;</button>
+        <span id="bCount"></span>
+        <button class="nav" id="bNext" aria-label="Next book">&#8594;</button>
+      </div>
+    </div>
   </div>
-</div>
-
-<main class="stage" id="stage">
-  <div class="panel" id="panel">
-    <div class="range" id="pRange">Dec 2025 – present · Starweaver</div>
-    <h1 id="pTitle">Boostr at enterprise scale</h1>
-
-    <div class="role" id="pRole"><b>Senior UX Designer</b> · Starweaver</div>
-    <ul class="points" id="pPoints">
-      <li>Partnered with product and engineering to align the product with enterprise scale.</li>
-      <li>Mentored a cross-functional team through discovery, research and handoff.</li>
-    </ul>
-
-    <p class="tale" id="pTale"></p>
-    <div class="shift" id="pShift"><span>What changed</span><p id="pShiftText"></p></div>
-
-    <a class="view" href="mailto:Zeeshanze19@gmail.com?subject=Case%20study%20request" id="pLink">Request the case study</a>
+  <div class="wrap">
+    <section class="band" id="coursesBand">
+      <h2>Courses I've taken</h2>
+      <div class="trio" id="courses"></div>
+    </section>
+    <section class="band" id="offBand">
+      <h2>When I'm not designing</h2>
+      <div class="off" id="off"></div>
+    </section>
+    <footer class="foot"></footer>
   </div>
 </main>
 
+<!-- ================= PROJECT PAGE (filled from the projects list) ================= -->
+<main class="page" id="case" tabindex="-1"><div class="wrap" id="caseBody"></div></main>
+
+<!-- ================= WORK and ABOUT: two timelines on one arc ================= -->
+<div class="arc" aria-hidden="true"><div class="wheel" id="wheel"></div><div class="flyer" id="flyer"><div></div></div></div>
+<main class="stage" id="stage">
+  <div class="panel" id="panel">
+    <div class="range" id="pRange"></div>
+    <h1 id="pTitle"></h1>
+    <div class="role" id="pRole"></div>
+    <ul class="points" id="pPoints"></ul>
+    <p class="tale" id="pTale"></p>
+    <div class="shift" id="pShift"><span>What changed</span><p id="pShiftText"></p></div>
+    <a class="view" id="pLink" href="#work">See the project</a>
+  </div>
+</main>
 <div class="bar">
-  <div class="count" id="count">12 / 12</div>
+  <div class="count" id="count"></div>
   <div class="scrub">
     <button class="nav" id="prev">&#8592; Earlier</button>
-    <div class="ticks" id="ticks" role="slider" tabindex="0"
-         aria-label="Career timeline" aria-valuemin="1" aria-valuemax="12" aria-valuenow="12">
-      <div class="lines"></div>
-      <div class="knob" id="knob">Boostr</div>
+    <div class="ticks" id="ticks" role="slider" tabindex="0" aria-label="Career timeline" aria-valuemin="1">
+      <div class="lines"></div><div class="knob" id="knob"></div>
     </div>
     <button class="nav" id="next">Later &#8594;</button>
   </div>
   <a class="site" href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a>
 </div>
 
+<dialog id="zoom" aria-label="Larger screen"><button class="close" type="button">Close</button><div><img alt=""></div></dialog>
+
 <!-- ---------- Index: the flat, scannable version. Also the no-JS fallback. ---------- -->
-<section class="sheet" id="index" aria-label="Index of roles">
+<section class="sheet" id="index" aria-label="Resume">
   <div class="inner">
-    <h2>Twelve projects, seven roles, four years.</h2>
+    <h2>Fifteen projects, seven roles, four years.</h2>
 
-    <a class="row" href="#boostr" data-go="11">
-      <div class="when">Dec 2025 – present<br>Starweaver · Remote</div>
+    <a class="row" href="#ascend">
+      <div class="when">Nov 2026 – present<br>Starweaver · Remote</div>
       <div>
-        <div class="what">Boostr at enterprise scale</div>
+        <div class="what">Ascend</div>
         <div class="who">Senior UX Designer</div>
-        <p class="detail">Partnered with product and engineering to align Boostr with enterprise scale, and mentored a cross-functional team through discovery, research and high-fidelity handoff.</p>
+        <p class="detail">Designing an executive coaching app for Android and the web: the session review, the skills view and the landing page for companies.</p>
       </div>
     </a>
 
-    <a class="row" href="#designpilot" data-go="10">
-      <div class="when">Dec 2025 – present<br>Starweaver · Remote</div>
+    <a class="row" href="#roleplay">
+      <div class="when">Sep 2026 – present<br>Starweaver · Remote</div>
       <div>
-        <div class="what">DesignPilot's generative interface</div>
+        <div class="what">Roleplay simulation</div>
         <div class="who">Senior UX Designer</div>
-        <p class="detail">Architected the generative interface so instructional designers get intuitive, guided flows instead of having to learn prompt engineering first.</p>
+        <p class="detail">Designed how a learner practises a conversation with an AI character by voice, including the brief, the live screen, hints and results, on desktop and mobile.</p>
       </div>
     </a>
 
-    <a class="row" href="#journeybuilder" data-go="9">
+    <a class="row" href="#starweaver-lms">
+      <div class="when">Aug – Sep 2026<br>Starweaver · Remote</div>
+      <div>
+        <div class="what">Starweaver LMS</div>
+        <div class="who">Senior UX Designer</div>
+        <p class="detail">Designed a learning platform where a team builds a course and a learner takes it, in black and white, for light and dark mode.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#publishers">
+      <div class="when">Jul – Nov 2026<br>Starweaver · Remote</div>
+      <div>
+        <div class="what">Starweaver for publishers</div>
+        <div class="who">Senior UX Designer</div>
+        <p class="detail">Designed the landing pages, menu, partner contact page and white paper page that explain Starweaver to book publishers.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#courses-for-dummies">
+      <div class="when">Jun 2026 – present<br>Starweaver · Remote</div>
+      <div>
+        <div class="what">Courses For Dummies</div>
+        <div class="who">Senior UX Designer</div>
+        <p class="detail">Designed the course platform from landing page to checkout, dashboard, subscriptions and account settings, along with its shared colour, type and spacing rules.</p>
+      </div>
+    </a>
+
+    <a class="row" href="#journeybuilder">
       <div class="when">Dec 2025 – present<br>Starweaver · Remote</div>
       <div>
         <div class="what">Journeybuilder</div>
         <div class="who">Senior UX Designer</div>
-        <p class="detail">One of the three products in Starweaver's core AI ecosystem, where I own design strategy end to end — discovery and research through to high-fidelity handoff.</p>
+        <p class="detail">Designing Creator Studio, where experts build, share and publish their own learning paths with AI. Covers onboarding, sharing roles, publishing and the AI assistant.</p>
       </div>
     </a>
 
-    <a class="row" href="#fabric-ai" data-go="8">
+    <a class="row" href="#fabric-ai">
       <div class="when">Jul – Nov 2025<br>Fabric AI · Contract</div>
       <div>
         <div class="what">Fabric AI hiring platform</div>
@@ -547,7 +911,7 @@
       </div>
     </a>
 
-    <a class="row" href="#yalla-drive" data-go="7">
+    <a class="row" href="#yalla-drive">
       <div class="when">Nov 2024 – Jun 2025<br>Eighteen Pixels · Lucknow</div>
       <div>
         <div class="what">Yalla Drive &amp; Yalla Crown</div>
@@ -556,7 +920,7 @@
       </div>
     </a>
 
-    <a class="row" href="#ada-chicken" data-go="6">
+    <a class="row" href="#ada-chicken">
       <div class="when">Nov 2024 – Jun 2025<br>Eighteen Pixels · Lucknow</div>
       <div>
         <div class="what">ADA Chicken, rebuilt</div>
@@ -565,7 +929,7 @@
       </div>
     </a>
 
-    <a class="row" href="#vizal-ai" data-go="5">
+    <a class="row" href="#vizal-ai">
       <div class="when">Aug – Oct 2024<br>Vizal AI · Bangalore · Contract</div>
       <div>
         <div class="what">Vizal AI live shopping</div>
@@ -574,7 +938,7 @@
       </div>
     </a>
 
-    <a class="row" href="#bajaj-exchange" data-go="4">
+    <a class="row" href="#bajaj-exchange">
       <div class="when">Feb 2023 – Aug 2024<br>Zersys · Bangalore</div>
       <div>
         <div class="what">Bajaj Exchange</div>
@@ -583,7 +947,7 @@
       </div>
     </a>
 
-    <a class="row" href="#ktm-app" data-go="3">
+    <a class="row" href="#ktm-app">
       <div class="when">Feb 2023 – Aug 2024<br>Zersys · Bangalore</div>
       <div>
         <div class="what">The KTM app, built from zero</div>
@@ -592,7 +956,7 @@
       </div>
     </a>
 
-    <a class="row" href="#ingame" data-go="2">
+    <a class="row" href="#ingame">
       <div class="when">Feb 2023 – Aug 2024<br>Zersys · Bangalore</div>
       <div>
         <div class="what">InGame, built from zero</div>
@@ -601,7 +965,7 @@
       </div>
     </a>
 
-    <a class="row" href="#zzup" data-go="1">
+    <a class="row" href="#zzup">
       <div class="when">Aug – Dec 2022<br>Zzup (Tummy Tucker) · Bangalore</div>
       <div>
         <div class="what">Zzup ten-minute delivery</div>
@@ -610,7 +974,7 @@
       </div>
     </a>
 
-    <a class="row" href="#class-plus" data-go="0">
+    <a class="row" href="#class-plus">
       <div class="when">Mar – Jun 2022<br>Class Plus · Bangalore</div>
       <div>
         <div class="what">500 assets in four months</div>
@@ -639,7 +1003,7 @@
           <li>Walk the Extra Mile — Zersys Technology</li>
           <li>Design for the 21st Century with Don Norman — top 10%</li>
           <li>IxDF Visual Design: The Ultimate Guide — top 10%</li>
-          <li>Foundations of UX Design — 92.5%</li>
+          <li>Foundations of UX Design, Google</li>
         </ul>
       </div>
       <div>
@@ -655,7 +1019,7 @@
   </div>
 </section>
 
-<section class="sheet" id="book" aria-label="Book a call" aria-hidden="true">
+<section class="sheet" id="book" aria-label="Book a call">
   <div class="inner">
     <h2>Let's find a time.</h2>
     <p class="lede">Thirty minutes, no deck. Tell me what you're building and I'll tell you
@@ -672,20 +1036,423 @@
 
 <script>
 /* =====================================================================
-   TWO TIMELINES ON ONE ARC.
+   EDIT YOUR CONTENT HERE
 
-   WORK  — seven roles. Every date, company and project is from the CV.
-
-   LIFE  — the About track. This is YOUR story and I don't know it.
-           Only these are facts: you finished school in 2020, your first
-           job began March 2022, and the cities are Bangalore then Lucknow.
-           EVERYTHING ELSE BELOW IS INVENTED — the voice, the opinions,
-           the feelings, the "I was fast and shallow" line. It is a shape
-           for you to write into, not a description of you. Every chapter
-           tagged  // GUESS  needs replacing before this goes live.
+   img:"img/x.jpg" = put a picture in the img folder and name it here. It
+                     replaces the drawing. Works for projects, courses, tiles.
    ===================================================================== */
 
-const work = [
+/* =====================================================================
+   PROJECT PAGES. One per project, opened from its button on the arc.
+   parts: h = heading, p = paragraphs, flow = steps on a line,
+          grid = who can do what,
+          shots = real screens (kind: wide, pair, stack or phones). Files are in img/.
+   brief = the three-line summary.   hero = the first screen.
+   ===================================================================== */
+const cases = {
+  'ascend': { place:'Remote',
+    line:"Ascend is an executive coaching app. People talk to Astro, an AI coach, and then see which skills they showed. I design it for Android and the web, along with its landing page.",
+    brief:[["The problem","After a coaching session, people got a page full of scores. It was hard to tell what they had done well, or what to do next."],
+      ["My part","The session review, the skills view, the web version of the app and the landing page."],
+      ["Where it stands","The landing page design was finished in December 2026. The session review is in design review."]],
+    hero:{ img:'as-live', alt:"A live coaching session. Astro is speaking, with captions below and the chat on the right.", cap:"A live session. The captions, the chat and the action plan stay on one screen." },
+    parts:[
+      { h:"How it works", flow:[
+        ["Talk","A coaching session with Astro, by voice or chat."],
+        ["Review","The skills that came up, and what to work on next."],
+        ["Practise","Astro can suggest a video, an article or a simulation."]] },
+      { h:"The rule behind it", p:["Astro makes nothing without asking. If it wants to add a resource or set up a simulation, the learner says yes first."] },
+      { h:"From marks to skills", p:[
+        "The old summary marked people out of 100 on three things, and then gave them seven more percentages below that. It read like a test result.",
+        "The new review starts with what the person did, in plain sentences. Under that are the skills they showed, each with points and a bronze, silver or gold badge."],
+        shots:{ kind:'pair', items:[
+          { img:'as-before', tag:'Before', alt:"The old session summary, with scores out of 100, a split bar and a radar chart with percentages." },
+          { img:'as-after', tag:'After', alt:"The new review, with three sentences about what the learner did and a list of skills with points and badges." }]} },
+      { h:"Three words in place of a percentage", p:[
+        "Clarity, momentum, motivation, focus and confidence are still measured. But people now see one of three labels: Strong, Growing or Getting started.",
+        "Each label comes with a line about something they said, so they know where it came from. None of the labels are red, because nobody should feel punished for a quiet session."],
+        shots:{ kind:'wide', items:[{ img:'as-areas', alt:"Five areas listed with a three-step bar, a label and a short line from the session." }]} },
+      { h:"When a chart doesn't help", p:["Someone who shows five or more skills gets a radar chart beside the list. With fewer than five, the chart goes away and the list stays, because a chart with two points tells you very little."] },
+      { h:"The case nobody had designed", p:[
+        "If a session was too short to review, the app sent people back to the homepage and never said why.",
+        "Now they stay on the review page. It tells them there wasn't enough conversation, and gives them a button to start a new session."],
+        shots:{ kind:'wide', items:[{ img:'as-empty', alt:"The review page saying there was not enough conversation, with a Start new button." }]} },
+      { h:"From Android to the web", p:["The Android app came first. I adapted it for desktop, tablet and phone browsers. The behaviour and wording stay the same everywhere, and only the layout changes."],
+        shots:{ kind:'phones', cap:"On Android: the review, the sheet that explains each area, and skills grouped by badge.", items:[
+          { img:'as-m-review', alt:"The session review on a phone." }, { img:'as-m-areas', alt:"A sheet explaining the five areas and the three labels." }, { img:'as-m-tier', alt:"Skills grouped into gold, silver and bronze." }]} },
+      { h:"The landing page", p:["It speaks to the people who buy training for a company. Marketing wanted the interactive demo to stand on its own, so I took away the text around it and let visitors try the product first."],
+        shots:{ kind:'wide', items:[{ img:'as-landing', alt:"The top of the Ascend landing page, with the headline and the product demo under it.", cap:"One of the versions I designed on the way to the final page." }]} },
+    ],
+    note:"Names, scores and dates in the screens are sample content." },
+
+  'roleplay': { place:'Remote',
+    line:"A learner practises a hard conversation by talking to an AI character. I design what they see before, during and after it.",
+    brief:[["The problem","A long scenario pushed the start button out of reach. Once the conversation began, the scenario was gone, and people had to remember what they were supposed to do."],
+      ["My part","The brief, the live screen, the hints, the way a session ends and the results, on desktop and mobile."],
+      ["Where it stands","The new live screen was built in November 2026. The hint design is finished."]],
+    hero:{ img:'rp-live', alt:"The live conversation, with the learner's tasks on the right and a scratchpad below them.", cap:"The live screen. The tasks are on the right, with a scratchpad that only the learner sees." },
+    parts:[
+      { h:"The three moments", flow:[
+        ["Before","Read the scenario and the goals."],
+        ["During","Have the conversation, by voice or by typing."],
+        ["After","See which goals were met."]] },
+      { h:"Getting people to the start button", p:[
+        "In the first version, the start button sat under everything else. So I moved it to the top, next to the choice between voice and text. On a long page the header gets smaller and stays in view.",
+        "But part of the problem was the writing. The goals became a short numbered list. Very long scenarios can be shortened with \u201cShow more\u201d. Goals never can, because people need them the whole time."],
+        shots:{ kind:'pair', items:[
+          { img:'rp-brief-1', tag:'First version', alt:"The first brief page, with the start button at the very bottom." },
+          { img:'rp-brief-2', tag:'Now', alt:"The new brief page, with the start button at the top and the scenario and goals below it." }]} },
+      { h:"Keeping the tasks in view", p:[
+        "During the conversation, a panel on the right holds the tasks and the scenario. It opens on the tasks, because that's what people look for halfway through.",
+        "On a phone the panel opens from the bottom and stops above the microphone, so nobody has to leave the conversation to check it."],
+        shots:{ kind:'phones', cap:"On a phone: the conversation, the tasks and a hint.", items:[
+          { img:'rp-m-live', alt:"The live conversation on a phone." }, { img:'rp-m-tasks', alt:"The tasks in a sheet above the microphone." }, { img:'rp-m-hint', alt:"A hint in a small sheet above the microphone." }]} },
+      { h:"What I got wrong about hints", p:[
+        "My first hint design was a panel that stayed open, with steps and a counter. It pulled attention away from the conversation, which was the whole point of the exercise.",
+        "I replaced it with a small dot beside the question. It offers help when someone seems stuck, shows one hint, and goes away when they answer. Hints used appear in the results, separate from the score."],
+        shots:{ kind:'stack', items:[
+          { img:'rp-dot', tag:'Waiting', alt:"A small light bulb dot next to the character's question." },
+          { img:'rp-hint', tag:'Open', alt:"The dot opened into one short hint, marked 1 of 3 and not scored." }]} },
+      { h:"Leaving early", p:[
+        "Goals can only be judged if there was enough conversation. In a ten-minute session, leaving before 2:30 gives no feedback, and leaving before 5:00 gives part of it.",
+        "People should know that before they leave. So the screen shows where they are and what they'd get if they stopped now, and the session pauses while they decide."],
+        shots:{ kind:'wide', items:[{ img:'rp-end', alt:"A dialog showing the learner is 4 minutes 12 seconds in and would get partial feedback." }]} },
+      { h:"Feedback that shows where it came from", p:["Each goal is marked Met, Partial or Not met. Under it is what the learner said, with the time they said it, and what would have met the goal in full."],
+        shots:{ kind:'wide', items:[{ img:'rp-results', alt:"The results page: two of four goals met, with a quote from the learner under each goal." }]} },
+      { h:"Waiting for results", p:[
+        "I had drawn a step-by-step checklist for the loading screen. It would have needed new backend work just to decorate a wait, so I cut it to a spinner, a title and one line of text."] },
+    ],
+    note:"The scenario, names and quotes in the screens are sample content." },
+
+  'starweaver-lms': { place:'Remote',
+    line:"A learning platform where a team builds a course on one side and a learner takes it on the other.",
+    brief:[["The problem","We tried open-source platforms first. On one of them, every lesson reloaded the whole page, and it didn't work well on a phone. So the decision was to build our own."],
+      ["My part","The side where a course is built, and the side where a learner takes it."],
+      ["Where it stands","The admin side was finished in September 2026."]],
+    hero:{ img:'lms-builder', alt:"The course builder, with chapters and lessons on the left and an open menu of activity types.", cap:"The course builder. The outline is on the left, and the activity you pick opens on the right." },
+    parts:[
+      { h:"How a course is put together", flow:[
+        ["Chapter","The big sections of the course."],
+        ["Lesson","One thing to learn."],
+        ["Activity","A video, a reading, a quiz, a discussion and more."]] },
+      { h:"Eleven buttons became five", p:[
+        "My first version had a button for every kind of activity under every lesson. That was eleven buttons, and two lessons filled the screen.",
+        "Now the four common ones stay visible and the rest are under More, where each one has a line saying what it is."],
+        shots:{ kind:'pair', small:true, items:[
+          { img:'lms-add-1', tag:'First version', alt:"A lesson with eleven add buttons in four groups under it." },
+          { img:'lms-add-2', tag:'Now', alt:"A lesson with four add buttons and a More menu." }]} },
+      { h:"Black and white only", p:["The interface uses only black and white, in light and dark mode. Progress and status are shown with fill, borders and patterns, so nothing depends on seeing a colour."],
+        shots:{ kind:'wide', items:[{ img:'lms-question', alt:"A question inside a video, with the right answer filled in white and a short explanation.", cap:"A question that comes up in the middle of a video." }]} },
+      { h:"Changing a course people are already taking", p:[
+        "When an author edits a live course, learners keep seeing the last published version. A bar at the top says which version is live and how many changes are waiting.",
+        "Before publishing, the author is told that learners will see the new outline the next time they open the course, and that their progress is kept. Authors can also preview a draft exactly as a learner would see it."] },
+      { h:"Knowing where to start", p:[
+        "Before a course, a learner can answer a few questions to find out what they already know. The result suggests an order to follow, but nothing is locked.",
+        "While watching, their notes are saved with the time in the video, and they can download all of them together."],
+        shots:{ kind:'pair', items:[
+          { img:'lms-ready', alt:"A readiness profile with three bars and a suggested order of chapters." },
+          { img:'lms-notes', alt:"The video player with a notebook below it and two saved notes." }]} },
+      { h:"Checking one side against the other", p:[
+        "Going through both sides together showed two gaps. Authors could add a preview video that learners never saw, and invite links had no page to open. Both were fixed in the design.",
+        "The learner side came to 50 screens. Many of them are for moments like an expired invite link, a video that is still being prepared, or a course with no content yet."] },
+    ],
+    note:"Course names and people in the screens are sample content." },
+
+  'publishers': { place:'Remote',
+    line:"The pages that explain to book publishers what Starweaver can do for them, and the menu that takes them there.",
+    brief:[["The problem","The old page listed five services one after another. The new content is about two ways of working together, and the pages had to look like they belonged to the same website."],
+      ["My part","The landing page for one of the services, the look of three publisher pages, the menu, the partner contact page and the page for reading a white paper."],
+      ["Where it stands","Finished in November 2026."]],
+    hero:{ img:'pub-new', alt:"The new publishers page, with a photo at the top, a short introduction and two cards for the two ways of working.", cap:"The new publishers page." },
+    parts:[
+      { h:"Before and after", p:["The new page shows the two ways of working side by side, and each one has a page of its own."],
+        shots:{ kind:'pair', items:[
+          { img:'pub-old', tag:'Before', alt:"The old section: a large image beside a list of five services." },
+          { img:'pub-two', tag:'After', alt:"The new section: two cards, one for each way of working." }]} },
+      { h:"Working with words I couldn't change", p:["The wording for all three pages was already decided. So my work was in the colour, type, spacing and where the videos sit, until the three pages matched the rest of the website."] },
+      { h:"Lift, Polish & Shift", p:["This service turns a publisher's older books into courses. I designed its landing page in July 2026. The three steps follow the name, so the page explains the service and its name together."],
+        shots:{ kind:'wide', items:[{ img:'pub-steps', alt:"Three cards for the steps Lift, Polish and Shift." }]} },
+      { h:"Journeybuilder for publishers", p:["This page shows what a publisher puts in and what their readers get out of it."],
+        shots:{ kind:'wide', items:[{ img:'pub-inputs', alt:"Books, journals and reports on the left, and lesson plans, quizzes and podcasts on the right." }]} },
+      { h:"The menu", p:["I added Journeybuilder to the publishers menu, so both ways of working can be reached from any page."] },
+    ] },
+
+  'courses-for-dummies': { place:'Remote',
+    line:"An online course platform built from the For Dummies books. I designed it from the landing page to checkout, the dashboard and account settings.",
+    brief:[["The problem","The site had a fixed opening date in October 2026. By then, people had to be able to find a course, sign up, pay and start learning."],
+      ["My part","The screens from the landing page to checkout, the dashboard and account settings, and the shared rules for colour, type and spacing."],
+      ["Where it stands","Open since October 2026 with one-time course purchases. Subscriptions are designed and being built."]],
+    hero:{ img:'cfd-home', alt:"The top of the landing page, in black and yellow, with a row of course artwork.", cap:"The landing page." },
+    parts:[
+      { h:"One path through it", flow:[
+        ["Browse","Look at every course without an account."],
+        ["Sign up","Once the email is verified, they're signed in and on their dashboard."],
+        ["Pay","Clear screens for a payment that works and one that doesn't."],
+        ["Learn","Their courses, with one button to continue."]] },
+      { h:"Look first, sign up later", p:["Anyone can search and go through the courses without an account. Each card shows how long the course is, how many lessons it has and how hard it is, so people can compare them without opening each one."],
+        shots:{ kind:'wide', items:[{ img:'cfd-browse', alt:"The course list, with a search box and a grid of course cards." }]} },
+      { h:"Keeping yellow useful", p:[
+        "The brand is yellow and black. I kept yellow for actions and progress, so it still means something on a busy page.",
+        "I set up shared rules for colour, type and spacing, so new pages match without anyone checking by eye. Dark sections use the same parts as light ones, with a second set of colours. Green and blue are never used for text on white, because they're too hard to read there."],
+        shots:{ kind:'wide', items:[{ img:'cfd-system', alt:"The shared colours in light and dark, and the heading styles." }]} },
+      { h:"Paying, and when it fails", p:[
+        "The same course is also sold on Coursera, so the first screen shows both prices before anyone pays.",
+        "When a payment fails, the first thing it says is that nothing was charged. Then it says what went wrong and offers another card."],
+        shots:{ kind:'phones', items:[
+          { img:'cfd-m-enroll', alt:"Choosing where to take the course, with both prices." }, { img:'cfd-m-failed', alt:"A failed payment, saying nothing was charged." }, { img:'cfd-m-paid', alt:"A payment that worked, with a button to start learning." }]} },
+      { h:"Nine screens became one", p:[
+        "When the site is busy, people may have to wait. The first version had nine waiting screens, one for each place it could happen.",
+        "People only need to know that they should wait and when to try again. So I replaced all nine with one. It says the page will try again by itself, and that nothing is lost."],
+        shots:{ kind:'pair', items:[
+          { img:'cfd-nine', tag:'Before', alt:"Nine different waiting screens for logging in, signing up, paying, coupons, notifications and search." },
+          { img:'cfd-wait', tag:'After', alt:"One waiting screen that says lots of learners are here right now, with a countdown." }]} },
+      { h:"Coming back", p:["The dashboard puts the course you were taking at the top, with one button to continue. Below it, courses can be filtered by in progress, not started and completed."],
+        shots:{ kind:'wide', items:[{ img:'cfd-dash', alt:"The learner's dashboard, with a Resume button at the top and course cards below." }]} },
+      { h:"When things go wrong", p:[
+        "I designed the parts people rarely ask for: empty pages, page not found, expired links, a cancelled payment and a forgotten password.",
+        "When someone deletes their account, it waits 48 hours. Logging back in cancels it."] },
+    ],
+    note:"Course names, ratings, prices and learner numbers in the screens are sample content." },
+
+  'journeybuilder': { place:'Remote',
+    line:"Journeybuilder uses AI to turn a topic into a learning path. I design Creator Studio, where experts build, share and publish their own.",
+    brief:[["The problem","An expert could type a topic and get a full learning path from the AI. Then they were stuck with it. It was hard to edit, and there was no way to guide the AI halfway through."],
+      ["My part","Creator Studio: getting started, the canvas, working with the AI, sharing, comments and mobile."],
+      ["Where it stands","The first-time setup, public creator profiles, welcome banner and mobile podcast view were built between September and October 2026. Private sharing has been handed to development."]],
+    hero:{ img:'jb-canvas', alt:"The canvas with three parts of a journey, and the comments panel open on the right.", cap:"The canvas, with comments open." },
+    parts:[
+      { h:"The rule we worked from", p:[
+        "If the AI writes everything, the expert's own knowledge never makes it into the course.",
+        "So the AI writes the first draft and the expert has the final say. That meant editing had to feel as quick as generating."] },
+      { h:"A guide that doesn't lock anything", flow:[
+        ["Create","Start with AI, or build it yourself."],
+        ["Add content","Chapters, videos, quizzes, podcasts."],
+        ["Publish","When it's ready. Sharing is open the whole time."]],
+        shots:{ kind:'stack', items:[
+          { img:'jb-start-1', tag:'Welcome banner', alt:"A welcome banner above an empty list of journeys." },
+          { img:'jb-start-2', tag:'Three-step guide', alt:"A guide with three steps: create, add content and publish." }]} },
+      { h:"What I changed my mind about", p:[
+        "My first version of that guide had steps you had to complete in order, and sharing only opened after publishing.",
+        "A teammate pointed out that people want feedback before they publish. So I removed the locks, and then took sharing out of the steps completely."] },
+      { h:"Working next to the AI", p:[
+        "Astro, the AI assistant, used to cover part of the canvas people were editing. Now it shrinks to a small button and comes back in one click.",
+        "People can also point Astro at the parts they mean. Typing @ lists them, and one request can cover several parts or all of them."],
+        shots:{ kind:'pair', items:[
+          { img:'jb-astro-open', tag:'Open', alt:"The assistant open, with a list of parts to choose from." },
+          { img:'jb-astro-small', tag:'Out of the way', alt:"The assistant as a small button in the corner of the canvas." }]} },
+      { h:"Who can do what", grid:{ cols:["Viewer","Reviewer","Editor","Owner"], rows:[
+        ["See the journey",1,1,1,1],["Comment",0,1,1,1],["Edit content",0,0,1,1],["Publish",0,0,1,1],["Manage access",0,0,0,1]] },
+        p:["A viewer who tries to do more is shown what they can do, and can ask for more access from the same place."],
+        shots:{ kind:'pair', items:[
+          { img:'jb-share', tag:'The owner', alt:"The share dialog, with three people and their roles." },
+          { img:'jb-viewonly', tag:'A viewer', alt:"A small panel listing what a viewer can do, with a button to request access." }]} },
+      { h:"Handing it to someone else", p:["Ownership moves only after the other person accepts. If they don't answer in 14 days, the request ends and the owner stays the same. So a journey is never left without an owner."] },
+      { h:"Comments that point at something", p:["A comment belongs to one part of the journey. Picking it in the list moves the canvas to that part and fades the others, so nobody has to ask which one it's about."] },
+      { h:"On a phone", p:[
+        "I worked out the repeating patterns first and then applied them across the screens. Dialogs and menus became sheets that open from the bottom, and people who can only view see no editing tools."],
+        shots:{ kind:'phones', cap:"Sharing, a viewer's access, and comments.", items:[
+          { img:'jb-m-share', alt:"The share dialog as a sheet on a phone." }, { img:'jb-m-view', alt:"What a viewer can do, as a sheet on a phone." }, { img:'jb-m-comments', alt:"The comments list as a sheet under the canvas." }]} },
+    ],
+    note:"The people and comments in the screens are made up." },
+
+  'fabric-ai': { place:'Contract',
+    line:"A hiring platform where students sit an AI interview and recruiters get a report. I was the first designer, working on both sides.",
+    parts:[
+      { h:"The product", p:["Fabric AI has two kinds of users. Students need to get through an interview with an AI, and recruiters need to trust the result enough to act on it."] },
+      { h:"For students", p:["I designed the path from sign-up to a completed assessment, including the interview itself."] },
+      { h:"For recruiters", p:["I designed the report panel, which turns assessment data into something a recruiter can decide from.","I also designed the cheating-detection and monitoring screens that keep results credible."] },
+    ] },
+
+  'yalla-drive': { place:'Lucknow',
+    line:"A new website for Yalla Drive, a new membership tier called Yalla Crown, and a second platform brought into the same journey.",
+    parts:[
+      { h:"What I did", p:["I redesigned Yalla Drive's website and launched Yalla Crown as its membership tier.","I then brought the Car24 platform into the same journey, so people didn't have to learn a second one."] },
+    ] },
+
+  'ada-chicken': { place:'Lucknow',
+    line:"A full rebuild of ADA Chicken's mobile app, with a membership model designed to bring people back.",
+    parts:[
+      { h:"What I did", p:["I rebuilt the mobile app from start to finish.","I also reworked the membership model around retention, so it gave people a reason to order again."] },
+    ] },
+
+  'vizal-ai': { place:'Bangalore, contract',
+    line:"Live shopping, where a customer talks to a sales rep on video while they browse. I designed it for web and mobile.",
+    parts:[
+      { h:"The product", p:["Vizal AI put video consultations between customers and sales reps at the centre of an online shop, with an AI assistant built in."] },
+      { h:"What I did", p:["I designed the flows, the final screens and the interactive prototypes for web and mobile.","I built the shopping journey around the live call, and worked with engineering to define how the AI assistant should behave."] },
+    ] },
+
+  'bajaj-exchange': { place:'Bangalore',
+    line:"I led the research behind the Bajaj Exchange app and mapped the workflows its journey was built on.",
+    parts:[
+      { h:"What I did", p:["I directed the research programme behind the app.","I then turned it into the workflows that the whole exchange journey was designed around."] },
+    ] },
+
+  'ktm-app': { place:'Bangalore',
+    line:"From discovery to a shipped first version, launched on its original date.",
+    parts:[
+      { h:"What I did", p:["This was my second product built from zero in the same stretch at Zersys. I took it from discovery to a shipped first version.","It launched on its original date. After that we tracked engagement, retention and NPS."] },
+    ] },
+
+  'ingame': { place:'Bangalore',
+    line:"A product built from zero, where I ran discovery, scope and sprint planning as well as design.",
+    parts:[
+      { h:"Finding out what to build", p:["I ran the market research, competitor analysis and user interviews, and used them to set the scope of the first version and how we would judge it."] },
+      { h:"Getting it built", p:["I owned the backlog, user stories and sprint planning through to launch. It shipped on schedule, and we tracked engagement, retention and NPS afterwards."] },
+    ] },
+
+  'zzup': { place:'Bangalore',
+    line:"An app for food and essentials that reached apartment residents in under ten minutes.",
+    parts:[
+      { h:"The product", p:["Zzup ran small satellite kitchens close to apartment blocks, so an order could arrive in under ten minutes."] },
+      { h:"What I did", p:["I looked for the problems that only show up when delivery is this fast, and shaped the app around them.","I also made the illustrations and graphics for the brand's launch."] },
+    ] },
+
+  'class-plus': { place:'Bangalore',
+    line:"More than 500 posters, branding pieces and promotional designs in a four-month internship.",
+    parts:[
+      { h:"What I did", p:["I worked directly with account managers and client teams, and kept every piece on brief and on brand.","It came to about four finished designs a day for four months."] },
+    ] },
+};
+
+
+/* idea = one thing the book teaches. It shows inside when the book is opened.
+   art  = the line drawing on the left page (an SVG path on a 120 x 90 area).
+   kind = the tab it sits under. Keep books of one kind next to each other.
+   note = optional line in your words, shown under the title.
+   first = the book that is in front when the shelf opens.
+   used = optional project slug, e.g. "fabric-ai", to link the book to it. */
+const books = [
+  /* ---- Design ---- */
+  { title:"About Face", author:"Alan Cooper and co-authors", kind:'Design', c:'#b9dccb', hue:140, h:206, w:56,
+    idea:"Start with what a person is trying to get done. The features should follow from that.",
+    art:"M14 70a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M24 68C46 64 42 34 68 31 M72 30a16 16 0 1 0 32 0a16 16 0 1 0 -32 0 M82 30a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
+    note:'', used:'' },
+  { title:"Thinking with Type", author:"Ellen Lupton", kind:'Design', c:'#e9b6b3', hue:330, h:190, w:46,
+    idea:"The space around letters matters as much as the letters. It decides how easy a page is to read.",
+    art:"M22 66L38 20L54 66 M28 50H48 M68 20L84 66L100 20 M12 78H110",
+    note:'', used:'' },
+  { title:"Grid Systems in Graphic Design", author:"Josef Müller-Brockmann", kind:'Design', c:'#e8d6a9', hue:60, h:228, w:56,
+    idea:"A grid puts every page in the same order, so people can find things and read them faster.",
+    art:"M20 8H100V82H20V8 M46.7 8V82 M73.3 8V82 M20 32.7H100 M20 57.3H100",
+    note:'', used:'' },
+  { title:"Refactoring UI", author:"Adam Wathan, Steve Schoger", kind:'Design', c:'#c5dfe6', hue:190, h:196, w:46,
+    idea:"Start with too much empty space, then take some away until the screen feels right.",
+    art:"M16 8H104V82H16V8 M44 32H76V42H44V32 M44 50H76 M44 58H64",
+    note:'', used:'' },
+  { title:"Don't Make Me Think", author:"Steve Krug", kind:'Design', c:'#f7f7f5', hue:200, h:212, w:48,
+    idea:"If someone has to stop and work out what a button does, the button needs fixing.",
+    art:"M28 20H92A16 16 0 0 1 92 52H28A16 16 0 0 1 28 20 M44 36H76 M78 44L83 76L91 66L103 65L78 44",
+    note:'', used:'' },
+  { title:"The Design of Everyday Things", author:"Don Norman", kind:'Design', c:'#b9d3f2', hue:180, h:226, w:52,
+    idea:"If people keep pushing a door that has to be pulled, the door is badly designed.",
+    art:"M44 8H88V80H44V8 M76 42a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0 M22 80H106 M8 44H32 M24 36L32 44L24 52",
+    note:'', used:'', first:true },
+  { title:"Laws of UX", author:"Jon Yablonski", kind:'Design', c:'#a9b3ba', hue:140, h:186, w:44,
+    idea:"People spend most of their time on other websites, so they expect yours to work the same way.",
+    art:"M16 14H40V38H16V14 M48 14H72V38H48V14 M80 14H104V38H80V14 M16 48H40V72H16V48 M48 48H72V72H48V48 M80 48H104V72H80V48 M88 60a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+    note:'', used:'' },
+  { title:"100 Things Every Designer Needs to Know About People", author:"Susan Weinschenk", kind:'Design', c:'#f3c3a6', hue:20, h:230, w:60,
+    idea:"People can hold only about four things in mind at once, so show less at a time.",
+    art:"M11 40a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M37 40a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M63 40a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M89 40a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M10 66H110",
+    note:'', used:'' },
+  { title:"Universal Principles of Design", author:"William Lidwell and co-authors", kind:'Design', c:'#cdc3ee', hue:265, h:218, w:56,
+    idea:"A small share of the features gets most of the use. Work on those first.",
+    art:"M27 45a33 33 0 1 0 66 0a33 33 0 1 0 -66 0 M60 45V12 M60 45L91.4 34.8",
+    note:'', used:'' },
+  { title:"Information Architecture", author:"Louis Rosenfeld and co-authors", kind:'Design', c:'#a9b3ba', hue:150, h:212, w:50,
+    idea:"People need to know where they are, what is here and where they can go next.",
+    art:"M48 8H72V26H48V8 M60 26V60 M24 60V43H96V60 M12 60H36V78H12V60 M48 60H72V78H48V60 M84 60H108V78H84V60",
+    note:'', used:'' },
+  { title:"Articulating Design Decisions", author:"Tom Greever", kind:'Design', c:'#efb9d6', hue:310, h:220, w:54,
+    idea:"Good work gets rejected when nobody explains it. Say which problem each choice solves.",
+    art:"M26 12H94A8 8 0 0 1 102 20V54A8 8 0 0 1 94 62H82V78L66 62H26A8 8 0 0 1 18 54V20A8 8 0 0 1 26 12 M34 30H86 M34 44H68",
+    note:'', used:'' },
+  { title:"Sprint", author:"Jake Knapp", kind:'Design', c:'#cfd9a8', hue:90, h:204, w:50,
+    idea:"Five days is enough to build a rough version and watch five people try it.",
+    art:"M20 78V58 M40 78V48 M60 78V38 M80 78V28 M100 78V24 M94 18a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M10 78H110",
+    note:'', used:'' },
+  /* ---- Product ---- */
+  { title:"Hooked", author:"Nir Eyal", kind:'Product', c:'#f3c3a6', hue:0, h:196, w:46,
+    idea:"Habits run in a loop. Something reminds you, you act, you get a reward, and you put a bit of yourself in.",
+    art:"M60 12A33 33 0 0 1 91 36 M93 48A33 33 0 0 1 66 78 M54 78A33 33 0 0 1 27 48 M29 36A33 33 0 0 1 60 12 M56 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M89 42a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M56 78a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M23 42a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+    note:'', used:'' },
+  { title:"The Mom Test", author:"Rob Fitzpatrick", kind:'Product', c:'#efb9d6', hue:320, h:180, w:44,
+    idea:"Ask people what they did last time. If you ask whether they like your idea, most will just be polite.",
+    art:"M26 12H94A8 8 0 0 1 102 20V54A8 8 0 0 1 94 62H52L38 78V62H26A8 8 0 0 1 18 54V20A8 8 0 0 1 26 12 M80 37H42 M52 27L42 37L52 47",
+    note:'', used:'' },
+  { title:"Inspired", author:"Marty Cagan", kind:'Product', c:'#b9d3f2', hue:200, h:208, w:48,
+    idea:"Find out whether people want it before a team spends months building it.",
+    art:"M26 38a26 26 0 1 0 52 0a26 26 0 1 0 -52 0 M71 57L96 82 M41 38L50 47L64 30",
+    note:'', used:'' },
+  { title:"The Lean Startup", author:"Eric Ries", kind:'Product', c:'#b9dccb', hue:130, h:202, w:50,
+    idea:"Build the smallest version that can teach you something, then watch what people do with it.",
+    art:"M52 16a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M18 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M86 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M66 23L88 62 M84 70H36 M32 62L54 23",
+    note:'', used:'' },
+  { title:"Continuous Discovery Habits", author:"Teresa Torres", kind:'Product', c:'#e8d6a9', hue:50, h:216, w:54,
+    idea:"Talk to customers every week, so your decisions don't rest on old guesses.",
+    art:"M18 16H102V80H18V16 M18 34H102 M38 9V22 M82 9V22 M32 56a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M48 56a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M64 56a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M80 56a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+    note:'', used:'' },
+  { title:"Escaping the Build Trap", author:"Melissa Perri", kind:'Product', c:'#e9b6b3', hue:345, h:210, w:50,
+    idea:"Shipping features is easy to count. What matters is whether they solved someone's problem.",
+    art:"M76 24V12H20V78H76V66 M44 45H106 M96 35L106 45L96 55",
+    note:'', used:'' },
+  { title:"Shape Up", author:"Ryan Singer", kind:'Product', c:'#c5dfe6', hue:250, h:188, w:44,
+    idea:"Decide how much time an idea is worth before you start designing it.",
+    art:"M16 10H104V80H16V10 M34 54C30 32 50 24 62 36S90 26 90 46S68 66 54 62S36 66 34 54",
+    note:'', used:'' },
+  /* ---- Psychology ---- */
+  { title:"Thinking, Fast and Slow", author:"Daniel Kahneman", kind:'Psychology', c:'#cdc3ee', hue:255, h:220, w:58,
+    idea:"Most decisions are quick and automatic. Careful thinking takes effort, so we save it for when we have to.",
+    art:"M10 22H108 M100 14L108 22L100 30 M10 62C20 40 30 40 38 62S56 84 64 62S82 40 90 62L108 62",
+    note:'', used:'' },
+  { title:"Atkinson & Hilgard's Introduction to Psychology", author:"Susan Nolen-Hoeksema and co-authors", kind:'Psychology', c:'#cfd9a8', hue:95, h:232, w:62,
+    idea:"Every time we remember something we rebuild it, so two people recall the same event differently.",
+    art:"M16 12H72V54H16V12 M22 48L38 30L50 42L58 34L66 44 M48 36H104V78H48V36 M54 72L66 58L78 66L88 52L98 68",
+    note:'', used:'' },
+  { title:"Cognitive Psychology", author:"E. Bruce Goldstein", kind:'Psychology', c:'#c5dfe6', hue:195, h:214, w:54,
+    idea:"Attention is limited. While we focus on one thing, we can miss something obvious beside it.",
+    art:"M20 45a24 24 0 1 0 48 0a24 24 0 1 0 -48 0 M40 45a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M84 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M98 44a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M82 72a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M8 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+    note:'', used:'' },
+  { title:"Social Psychology", author:"Elliot Aronson and co-authors", kind:'Psychology', c:'#d9bfa8', hue:25, h:222, w:56,
+    idea:"The situation shapes what people do far more than we think, and we are quick to blame the person.",
+    art:"M52 45a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M54 14a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M81 30a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M81 60a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M54 76a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M27 60a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M27 30a6 6 0 1 0 12 0a6 6 0 1 0 -12 0",
+    note:'', used:'' },
+  { title:"Sensation and Perception", author:"E. Bruce Goldstein", kind:'Psychology', c:'#b9d3f2', hue:215, h:216, w:54,
+    idea:"We see groups before we see parts. Things placed close together look like they belong together.",
+    art:"M20 16V74 M30 16V74 M55 16V74 M65 16V74 M90 16V74 M100 16V74",
+    note:'', used:'' },
+  /* ---- Trading ---- */
+  { title:"Japanese Candlestick Charting Techniques", author:"Steve Nison", kind:'Trading', c:'#f3c3a6', hue:15, h:230, w:60,
+    idea:"One candle says very little. Look at where it appears and what the next one does.",
+    art:"M14 40H28V66H14V40 M21 30V40 M21 66V76 M40 26H54V56H40V26 M47 16V26 M47 56V64 M66 34H80V44H66V34 M73 14V34 M73 44V54 M92 14H106V48H92V14 M99 8V14 M99 48V60",
+    note:'', used:'' },
+  { title:"Trading in the Zone", author:"Mark Douglas", kind:'Trading', c:'#b9dccb', hue:155, h:206, w:48,
+    idea:"Nobody can know how one trade will end. What counts is following the same rules over many of them.",
+    art:"M15 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M35 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M55 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M75 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M95 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M15 45a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M35 45a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M55 45a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M75 45a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M95 45a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M15 70a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M35 70a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M55 70a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M75 70a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M95 70a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
+    note:'', used:'' },
+  { title:"Technical Analysis of the Financial Markets", author:"John J. Murphy", kind:'Trading', c:'#a9b3ba', hue:170, h:230, w:58,
+    idea:"Prices tend to move in trends, so work out the direction before anything else.",
+    art:"M10 80L110 34 M10 52L110 6 M12 78L30 46L44 64L62 32L76 49L94 17L104 34",
+    note:'', used:'' },
+];
+
+const courses = [
+  { name:"Design for the 21st Century", by:"Don Norman", art:"door", hue:180, img:"" },
+  { name:"Visual Design: The Ultimate Guide", by:"Interaction Design Foundation", art:"compose", hue:300, img:"" },
+  { name:"Foundations of UX Design", by:"Google", art:"wire", hue:60, img:"" },
+];
+
+/* Free time. Add a tile and the section appears by itself, for example:
+   { text:"Cycling on Sundays", hue:140, img:"img/cycling.jpg", alt:"My bike by the lake" }, */
+const freeTime = [
+];
+
+/* Your scheduling link. While this is empty, "Get in touch" shows your email. */
+const CALENDLY_URL = '';
+
+/* ---------- career timeline, from your CV ---------- */
+const career = [
   { year:"2022", slug:"class-plus", range:"Mar \u2013 Jun 2022", label:"Class Plus", short:"Class Plus", hue:0,
     title:"500 assets in four months", role:"Graphic Design Intern",
     points:["Posters, branding and promotional design for major education brands.",
@@ -740,65 +1507,70 @@ const work = [
             "Designed cheating detection and the recruiter report panel."],
     link:"mailto:Zeeshanze19@gmail.com?subject=Fabric%20AI%20case%20study", cta:"Request the case study" },
 
-  /* TODO \u2014 Journeybuilder is the one product with no specific detail on the CV.
-     These two lines are the role-level description, not the project. Replace them. */
   { year:"2026", slug:"journeybuilder", range:"Dec 2025 \u2013 present", label:"Starweaver", short:"Journeybuilder", hue:255,
     title:"Journeybuilder", role:"Senior UX Designer",
-    points:["One of three products in the core AI ecosystem I lead design strategy for.",
-            "Owned end to end, from discovery and research through high-fidelity handoff."],
+    points:["Designing Creator Studio, where experts build, share and publish learning paths.",
+            "Onboarding, sharing roles, publishing and the AI assistant, desktop and mobile."],
     link:"mailto:Zeeshanze19@gmail.com?subject=Journeybuilder%20case%20study", cta:"Request the case study" },
 
-  { year:"2026", slug:"designpilot", range:"Dec 2025 \u2013 present", label:"Starweaver", short:"DesignPilot", hue:290,
-    title:"DesignPilot's generative interface", role:"Senior UX Designer",
-    points:["Architected the interface so instructional designers get guided flows.",
-            "Turned prompt engineering into something nobody has to learn first."],
-    link:"mailto:Zeeshanze19@gmail.com?subject=DesignPilot%20case%20study", cta:"Request the case study" },
+  { year:"2026", slug:"courses-for-dummies", range:"Jun 2026 \u2013 present", label:"Starweaver", short:"For Dummies", hue:20,
+    title:"Courses For Dummies", role:"Senior UX Designer",
+    points:["Designed the platform from landing page to checkout, dashboard and settings.",
+            "Opened on its fixed date in October 2026."] },
 
-  { year:"2026", slug:"boostr", range:"Dec 2025 \u2013 present", label:"Starweaver", short:"Boostr", hue:320,
-    title:"Boostr at enterprise scale", role:"Senior UX Designer",
-    points:["Partnered with product and engineering to align the product with enterprise scale.",
-            "Mentored a cross-functional team through discovery, research and handoff."],
-    link:"mailto:Zeeshanze19@gmail.com?subject=Boostr%20case%20study", cta:"Request the case study" },
+  { year:"2026", slug:"publishers", range:"Jul \u2013 Nov 2026", label:"Starweaver", short:"Publishers", hue:340,
+    title:"Starweaver for publishers", role:"Senior UX Designer",
+    points:["Designed the landing pages that explain Starweaver to book publishers.",
+            "Updated the menu, partner contact page and white paper page."] },
+
+  { year:"2026", slug:"starweaver-lms", range:"Aug \u2013 Sep 2026", label:"Starweaver", short:"LMS", hue:185,
+    title:"Starweaver LMS", role:"Senior UX Designer",
+    points:["Designed a learning platform where teams build courses and learners take them.",
+            "Black and white only, so status never depends on colour."] },
+
+  { year:"2026", slug:"roleplay", range:"Sep 2026 \u2013 present", label:"Starweaver", short:"Roleplay", hue:310,
+    title:"Roleplay simulation", role:"Senior UX Designer",
+    points:["Designed voice practice with an AI character, before, during and after the call.",
+            "Replaced an open hint panel with help that appears when someone is stuck."] },
+
+  { year:"2026", slug:"ascend", range:"Nov 2026 \u2013 present", label:"Starweaver", short:"Ascend", hue:270,
+    title:"Ascend", role:"Senior UX Designer",
+    points:["Designing an executive coaching app for Android and the web.",
+            "Session review, skills and the landing page."] },
 ];
 
+/* ---------- About: your story, one chapter per year ---------- */
 const life = [
-  // GUESS — only the date is real
   { year:"2020", slug:"life-school", range:"2020", label:"School ends", hue:0,
     title:"School finished into a year that hadn't opened",
     tale:"I got out of school in 2020, which turned out to be a year with nowhere to go. No campus, no plan, a lot of hours. I filled them making things on a screen. There was never a moment where I decided to become a designer — there was just a long stretch where making things was the only thing available.",
     shift:"I found the work before I found the word for it." },
 
-  // GUESS — the courses are real, the story around them is not
   { year:"2021", slug:"life-self-taught", range:"2021", label:"No design school", hue:40,
     title:"Nobody taught me this",
     tale:"I don't have a design degree. What I have is a lot of hours, a Don Norman course I took far too seriously, and the very particular discipline of being the only person who would notice if I stopped. I still think that's the best thing about this field — it lets you in if you actually do the work.",
     shift:"Nobody was going to hand me a curriculum, so I stopped waiting for one." },
 
-  // GUESS — the city and the 500 assets are real
   { year:"2022", slug:"life-bangalore", range:"2022", label:"Bangalore", hue:90,
     title:"First city, first job, no idea",
     tale:"Bangalore taught me more about deadlines than about design. Five hundred assets in four months will do that. I was fast and shallow and I knew it — I could make almost anything look finished, and I couldn't yet tell you whether it should exist at all.",
     shift:"Looking finished and being finished are not the same thing." },
 
-  // GUESS
   { year:"2023", slug:"life-decorating", range:"2023", label:"The turn", hue:150,
     title:"The year I stopped decorating",
     tale:"Somewhere in eighteen months at Zersys I stopped being the person who made it look nice and became one of the people in the room when it got decided. I don't think of that as a promotion. I think of it as the point where I started actually liking the job.",
     shift:"I'd rather argue about what we're building than about the padding." },
 
-  // GUESS
   { year:"2024", slug:"life-alone", range:"2024", label:"On my own", hue:205,
     title:"The first time I worked without a salary",
     tale:"I took my first contract and found out I could live on it. Contracting changes your relationship with the work — you're not defending one decision for two years, you're making it well and then leaving. It made me more honest and a lot less precious.",
     shift:"You get braver about the work when you're not also protecting a chair." },
 
-  // GUESS
   { year:"2025", slug:"life-only-designer", range:"2025", label:"Alone in the file", hue:265,
     title:"Being the only designer in the building",
     tale:"Founding designer means nobody checks your work. That's frightening for about a month and then it's the best thing that has happened to me. I found out which parts of my process I actually believe in, and which parts I'd absorbed from somebody else's slide deck.",
     shift:"I learned the difference between my taste and my habits." },
 
-  // GUESS
   { year:"2026", slug:"life-now", range:"Now", label:"Saying it out loud", hue:320,
     title:"Explaining it to someone else",
     tale:"Mentoring is the first time I've had to say out loud why I do things, and half the time I can't — which is useful information. Four years in, my honest position is that I'm still working most of it out. I just have much better questions than I started with.",
@@ -806,19 +1578,7 @@ const life = [
     link:"mailto:Zeeshanze19@gmail.com", cta:"Say hello" },
 ];
 
-
-/* ---------------------------------------------------------------------
-   FUN-FACT SPOTS
-   Little markers between the year stops. Hover (or tap) one and it
-   shows a fact. `after` = which stop it follows, `t` = how far into
-   that gap (0–1). Add or remove freely — the arc rebuilds itself.
-
-   Everything below is TRUE and comes straight off your CV. They're the
-   most interesting things I could verify, but they're still work facts.
-   Swap some out for genuinely personal ones — what you listen to while
-   designing, the thing you can't stop redesigning in your head, a
-   hobby, a bad habit. That's what makes this bit fun.
-   --------------------------------------------------------------------- */
+/* little markers between the stops on the arc */
 const ICONS = {
   bolt:  'M13 2 5 14h6l-1 8 9-12h-6z',
   clock: 'M12 3a9 9 0 100 18 9 9 0 000-18z M12 7v5l3.5 2',
@@ -852,40 +1612,265 @@ const lifeSpots = [
   { after:5, t:.5, icon:'arrow', text:"I started in Illustrator making posters. Now I design AI tools." },
 ];
 
-const tracks = { work: work, about: life };
-const spotsFor = { work: workSpots, about: lifeSpots };
-const STEP = 16;   // degrees between stops
-const FADE = 320;  // ms — matches .panel transition
-const DUR  = 900;  // ms — matches --dur
-
-const wheel   = document.getElementById('wheel');
-const panel   = document.getElementById('panel');
-const knob    = document.getElementById('knob');
-const ticksEl = document.getElementById('ticks');
-const indexEl = document.getElementById('index');
-const bookEl  = document.getElementById('book');
-
-/* ---------------------------------------------------------------
-   CALENDLY — put your own scheduling link here.
-   Any Calendly URL works: /you, /you/30min, /you/intro-call.
---------------------------------------------------------------- */
-const CALENDLY_URL = 'https://calendly.com/your-handle/30min';
-const tabs = {
-  work:  document.getElementById('tabWork'),
-  about: document.getElementById('tabAbout'),
-  index: document.getElementById('tabIndex'),
+/* =====================================================================
+   DRAWINGS. Thin white-on-glow line art, standing in until you add images.
+   ===================================================================== */
+const S = 'fill="none" stroke="#3f474e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
+const W = 'fill="#fff" fill-opacity=".86"';
+const G = 'fill="#3f474e" fill-opacity=".14"';
+const svg = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
+const bars = (x, y, list, step) => list.map((v, i) => `<path d="M${x + i * step} ${y - v}v${v * 2}"/>`).join('');
+const ART = {
+  door: () => svg(400, 300, `
+    <rect x="128" y="40" width="144" height="260" rx="6" ${W}/><rect x="146" y="62" width="108" height="84" rx="4" ${G}/>
+    <path d="M240 172v56" ${S} stroke-width="7"/><path d="M60 300h280" ${S} stroke="#fff"/>
+    <path d="M330 200c-20-16-44-16-62-2m0 0l4-15m-4 15l16 2" ${S}/>`),
+  compose: () => svg(400, 300, `
+    <rect x="92" y="46" width="216" height="208" rx="10" ${W}/>
+    <path d="M164 46v208M236 46v208M92 115h216M92 185h216" ${S} stroke-opacity=".22"/>
+    <circle cx="164" cy="115" r="52" fill="#5f6a73"/><path d="M236 185h72v69h-144z" ${G}/>
+    <circle cx="272" cy="80" r="16" ${S}/>`),
+  wire: () => svg(400, 300, `
+    <g><rect x="62" y="74" width="118" height="152" rx="12" ${W}/><rect x="78" y="92" width="86" height="50" rx="6" ${G}/><path d="M78 160h86M78 176h60" ${S}/><rect x="78" y="194" width="44" height="16" rx="8" fill="#5f6a73"/></g>
+    <path d="M192 150h34m-8-8l8 8-8 8" ${S}/>
+    <g><rect x="238" y="74" width="100" height="152" rx="12" ${W}/><circle cx="288" cy="128" r="24" ${S}/><path d="M278 128l7 8 14-16" ${S}/><path d="M262 178h52M272 194h32" ${S}/></g>`),
+  make: () => svg(560, 460, `
+    <path d="M60 372h440" ${S} stroke="#fff" stroke-width="2"/>
+    <path d="M280 120l120 62v128l-120 62-120-62V182z" ${W}/><path d="M160 182l120 62 120-62M280 244v128" ${S}/>
+    <path d="M280 120l120 62-120 62-120-62z" ${G}/>
+    <path d="M430 372V170l16-34 16 34v202M430 176h32" ${S}/>`),
+  hills: () => svg(560, 210, `
+    <circle cx="400" cy="70" r="30" fill="#fff"/><path d="M0 168C80 90 130 90 200 140s120 10 180-20 130 10 180 50v60H0z" fill="#fff" fill-opacity=".6"/>
+    <path d="M0 190c90-50 170-30 250-14s200-50 310 0v40H0z" fill="#fff" fill-opacity=".8"/>
+    <path d="M232 178c30-20 60-6 74-34" ${S} stroke-dasharray="5 7"/>`),
+  record: () => svg(260, 210, `
+    <circle cx="130" cy="92" r="70" fill="#5f6a73"/><g ${S} stroke="#fff" stroke-opacity=".35"><circle cx="130" cy="92" r="56"/><circle cx="130" cy="92" r="44"/><circle cx="130" cy="92" r="33"/></g>
+    <circle cx="130" cy="92" r="21" fill="#fff"/><circle cx="130" cy="92" r="3" fill="#3f474e"/><path d="M222 24v60l-34 34" ${S}/>`),
+  ball: () => svg(260, 210, `
+    <path d="M24 140C60 20 110 40 136 112" ${S} stroke-dasharray="5 8"/><circle cx="162" cy="88" r="42" ${W}/>
+    <path d="M124 70c26 6 40 26 38 60M200 106c-24-4-40-22-38-60" ${S}/>`),
 };
 
-let mode = 'work';
-let at = { work: work.length - 1, about: 0 };   // About opens at the start: it's a story
-let sheetOpen = null;   // null | 'index' | 'book'
-let animLock = false;
-let stops = [];
+/* =====================================================================
+   BUILD THE PAGES
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pic = x => `<div class="art" style="--h:${x.hue}deg">${
+  x.img ? `<img src="${esc(x.img)}" alt="${esc(x.alt || '')}">` : ART[x.art]()}</div>`;
 
-const track  = () => tracks[mode];
-const active = () => at[mode];
+document.querySelectorAll('.foot').forEach(f => f.innerHTML =
+  `<p>Open to senior and lead roles.</p><nav aria-label="Footer">
+   <a href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a>
+   <a href="https://www.linkedin.com/in/zee-bee/" target="_blank" rel="noopener">LinkedIn</a>
+   <a href="#resume">Resume</a></nav>`);
 
-/* ---- build the arc for the current track ---- */
+$('courses').innerHTML = courses.map(c => `<article class="course">${pic(c)}
+  <div class="txt"><h3>${esc(c.name)}</h3><p>${esc(c.by)}</p></div></article>`).join('');
+
+const tiles = freeTime;
+$('off').innerHTML = tiles.map(t => `<figure>${pic(t)}<figcaption>${esc(t.text)}</figcaption></figure>`).join('');
+$('offBand').hidden = !tiles.length;
+
+const dots = g => `<table class="grants"><thead><tr><td></td>${g.cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+  g.rows.map(([t, ...v]) => `<tr><th scope="row">${esc(t)}</th>${v.map(x => `<td><i class="${x ? 'yes' : ''}"></i><span class="sr">${x ? 'Yes' : 'No'}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const SIZES = {'as-after':[1200,773], 'as-areas':[1168,613], 'as-before':[1440,928], 'as-empty':[1200,560], 'as-landing':[1280,1390], 'as-live':[1440,1024], 'as-m-areas':[390,844], 'as-m-review':[390,844], 'as-m-tier':[390,804], 'cfd-browse':[1440,1100], 'cfd-dash':[1440,1075], 'cfd-home':[1440,1050], 'cfd-m-enroll':[390,844], 'cfd-m-failed':[390,844], 'cfd-m-paid':[390,844], 'cfd-nine':[1440,499], 'cfd-system':[1096,610], 'cfd-wait':[1440,760], 'jb-astro-open':[700,500], 'jb-astro-small':[700,500], 'jb-canvas':[1440,900], 'jb-m-comments':[390,844], 'jb-m-share':[390,844], 'jb-m-view':[390,844], 'jb-share':[640,572], 'jb-start-1':[1148,208], 'jb-start-2':[1148,332], 'jb-viewonly':[640,572], 'lms-add-1':[452,616], 'lms-add-2':[452,616], 'lms-builder':[1200,812], 'lms-notes':[1440,1044], 'lms-question':[1440,644], 'lms-ready':[840,660], 'pub-inputs':[1340,851], 'pub-new':[1182,1606], 'pub-old':[1527,910], 'pub-steps':[1455,864], 'pub-two':[1182,531], 'rp-brief-1':[1440,925], 'rp-brief-2':[1440,1030], 'rp-dot':[930,226], 'rp-end':[1440,900], 'rp-hint':[930,226], 'rp-live':[1440,900], 'rp-m-hint':[390,844], 'rp-m-live':[390,844], 'rp-m-tasks':[390,844], 'rp-results':[1440,1151]};                      // filled in by the build, so pages don't jump while images load
+function shots(g, first){
+  const fig = x => { const [w, h] = SIZES[x.img] || [1440, 900];
+    return `<figure>${x.tag ? `<figcaption class="tag">${esc(x.tag)}</figcaption>` : ''}<button class="shot" type="button" aria-label="See it larger: ${esc(x.alt)}"><img src="img/${x.img}.webp" width="${w}" height="${h}" alt="${esc(x.alt)}" decoding="async"${first ? '' : ' loading="lazy"'}></button>${x.cap ? `<p class="cap">${esc(x.cap)}${first ? ' Select any screen to see it larger.' : ''}</p>` : ''}</figure>`; };
+  return `<div class="shots ${g.kind}${g.small ? ' small' : ''}${first ? ' hero' : ''}">${g.items.map(fig).join('')}${g.cap ? `<p class="cap all">${esc(g.cap)}</p>` : ''}</div>`;
+}
+const zoom = $('zoom');
+$('caseBody').addEventListener('click', e => {
+  const b = e.target.closest('.shot'); if (!b) return;
+  const im = b.querySelector('img'), big = zoom.querySelector('img');
+  big.src = im.src; big.alt = im.alt; big.width = im.width; big.height = im.height;
+  big.style.width = im.getAttribute('width') + 'px';
+  big.style.aspectRatio = im.getAttribute('width') + '/' + im.getAttribute('height');
+  zoom.showModal(); zoom.querySelector('div').scrollTo(0, 0);
+});
+zoom.addEventListener('click', e => { if (e.target.tagName !== 'IMG') zoom.close(); });
+
+function buildCase(slug){
+  const c = cases[slug], i = career.findIndex(x => x.slug === slug), item = career[i];
+  const next = career[(i - 1 + career.length) % career.length];
+  const paras = l => (l || []).map(t => `<p>${esc(t)}</p>`).join('');
+  $('caseBody').innerHTML = `<div class="case-top"><button class="back" type="button">&#8592; All work</button>
+    ${markSvg(slug, 'case-mark')}<h1>${esc(item.title)}</h1><p class="lead">${esc(c.line)}</p></div>
+    <dl class="case-facts"><div><dt>Role</dt><dd>${esc(item.role)}</dd></div><div><dt>When</dt><dd>${esc(item.range)}</dd></div>
+    <div><dt>Where</dt><dd>${esc(item.label)}<br>${esc(c.place)}</dd></div></dl>
+    ${c.brief ? `<dl class="brief">${c.brief.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>` : ''}
+    ${c.hero ? shots({ kind:'wide', items:[c.hero] }, true) : ''}
+    ${c.parts.map(x => (x.flow
+      ? `<section class="part wide"><h2>${esc(x.h)}</h2><ol class="flow">${x.flow.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>`
+      : `<section class="part${x.shots ? ' has-shots' : ''}"><h2>${esc(x.h)}</h2><div>${x.grid ? dots(x.grid) : ''}${paras(x.p)}</div>`)
+      + (x.shots ? shots(x.shots) : '') + '</section>').join('')}
+    ${c.note ? `<p class="sample">${esc(c.note)}</p>` : ''}
+    <footer class="foot"><p>Next project</p><nav><a href="#${next.slug}">${esc(next.title)}</a></nav></footer>`;
+  $('caseBody').querySelector('.back').onclick = () => { location.hash = 'work'; };
+  requestAnimationFrame(() => requestAnimationFrame(() => $('caseBody').querySelector('.case-mark').classList.add('drawn')));
+}
+
+/* ---------- shelf ---------- */
+const shelfBooks = books;
+let bk = Math.max(0, shelfBooks.findIndex(b => b.first));
+$('books').hidden = !shelfBooks.length;
+if (!shelfBooks.length) $('coursesBand').style.paddingTop = '150px';
+const motifs = [
+  '<circle cx="28" cy="31" r="22"/><circle cx="56" cy="31" r="22"/>',
+  '<path d="M4 58C24 4 60 4 116 40"/><path d="M4 58C34 24 70 24 116 58"/>',
+  '<path d="M4 10h112M4 24h84M4 38h100M4 52h52"/>',
+  '<path d="M8 56V8h40v48zM60 56V26h40v30z"/>',
+  '<path d="M6 58L42 10l22 30 14-18 34 36z"/>',
+  '<path d="M8 58a24 24 0 0 1 48 0M32 58a24 24 0 0 1 48 0M56 58a24 24 0 0 1 48 0"/>',
+  '<path d="M10 6v50M28 16v40M46 26v30M64 12v44M82 32v24M100 20v36"/>',
+  '<circle cx="42" cy="31" r="26"/><path d="M42 5v52M16 31h52"/>',
+];
+/* The row loops. A short list is repeated so there are always books on both sides. */
+const row = shelfBooks.length ? Array.from({ length: Math.ceil(17 / shelfBooks.length) }).flatMap(() => shelfBooks) : [];
+const els = row.map((b, i) => {
+  const el = document.createElement('button');
+  el.className = 'bk' + (b.title.length > 40 ? ' long longer' : b.title.length > 25 ? ' long' : ''); el.type = 'button';
+  el.setAttribute('aria-label', b.title + ' by ' + b.author);
+  el.style.cssText = `--c:${b.c};--bh:${b.h}px;--bw:${b.w}px`;
+  el.innerHTML = `<span class="body"><span class="spine">${esc(b.title)}</span>
+    <span class="leaf r"><span>${esc(b.idea || '')}</span></span>
+    <span class="flap"><span class="cover"><b>${esc(b.title)}</b>
+      <svg viewBox="0 0 120 62" fill="none" stroke="currentColor" stroke-width="1.2">${motifs[i % shelfBooks.length * 3 % motifs.length]}</svg><span>${esc(b.author)}</span></span>
+      <span class="leaf l">${b.art ? `<svg viewBox="0 0 120 90" aria-hidden="true">${b.art.split(' M').map((d, k) => `<path pathLength="1" d="${k ? 'M' : ''}${d}"/>`).join('')}</svg>` : ''}</span></span></span>`;
+  el.onclick = () => i === bk && b.idea ? openBook(!opened) : toSpot(i);
+  $('rack').appendChild(el);
+  return el;
+});
+const kinds = [...new Set(shelfBooks.map(b => b.kind))];
+$('kinds').hidden = kinds.length < 2;
+$('kinds').innerHTML = kinds.map(k => `<button type="button" data-kind="${esc(k)}">${esc(k)} <i>${shelfBooks.filter(b => b.kind === k).length}</i></button>`).join('');
+$('kinds').onclick = e => { const b = e.target.closest('button'); if (b) pickBook(shelfBooks.findIndex(x => x.kind === b.dataset.kind)); };
+let opened = false, spin0 = null;
+const wrap = (i, n = row.length) => ((i % n) + n) % n;
+const side = d => { const n = row.length; return wrap(d + Math.floor(n / 2)) - Math.floor(n / 2); };   // the short way round
+function openBook(yes){ opened = yes; toSpot(bk); }
+function pickBook(i){                             // i = a book. Goes to its nearest copy
+  if (!row.length) return;
+  const n = shelfBooks.length, near = row.map((_, k) => k).filter(k => k % n === wrap(i, n));
+  toSpot(near.sort((x, y) => Math.abs(side(x - bk)) - Math.abs(side(y - bk)))[0]);
+}
+const moveBook = d => toSpot(bk + d);
+function toSpot(i){
+  if (!row.length) return;
+  const step = side(i - bk), R = innerWidth <= 820 ? 900 : 1300;
+  if (step) opened = false;
+  bk = wrap(i);
+  const half = opened ? Math.min(216, (innerWidth - 28) / 2) + 22 : 79 + 26;   // room the front book needs on each side
+  const angle = d => {                            // where the book d places away stands on the arc
+    let px = 0; const dir = Math.sign(d);
+    for (let j = 0; j !== d; j += dir)
+      px += (j === 0 ? half : row[wrap(bk + j)].w / 2 + 5) + row[wrap(bk + j + dir)].w / 2 + (j === 0 ? 0 : 5);
+    return dir * px / R * 180 / Math.PI;
+  };
+  const jump = (el, d) => { el.style.transition = 'none'; el.style.setProperty('--a', angle(d) + 'deg'); };
+  clearTimeout(spin0);
+  if (els.some(el => el.late)) { els.forEach(el => { if (el.late) { jump(el, el.d); el.late = false; } }); $('rack').offsetWidth; }
+  els.forEach((el, k) => {                        // books crossing the back of the loop come in from the side they should
+    el.next = side(k - bk); el.path = el.d === undefined ? el.next : el.d - step;
+    if (el.path !== el.next && Math.abs(el.next) <= 8) jump(el, el.next + step);
+  });
+  $('rack').offsetWidth;
+  els.forEach((el, k) => {
+    el.style.transition = '';
+    el.late = el.path !== el.next && Math.abs(el.next) > 8;
+    el.style.setProperty('--a', angle(el.late ? el.path : el.next) + 'deg');
+    el.d = el.next;
+    el.tabIndex = Math.abs(el.d) <= 6 ? 0 : -1;
+    el.classList.toggle('on', k === bk);
+    el.classList.toggle('open', k === bk && opened);
+    el.setAttribute('aria-expanded', k === bk && opened);
+  });
+  spin0 = setTimeout(() => {
+    els.forEach(el => { if (el.late) { jump(el, el.d); el.late = false; } });
+    $('rack').offsetWidth; els.forEach(el => { el.style.transition = ''; });
+  }, 1000);
+  const b = row[bk], used = career.find(p => p.slug === b.used);
+  $('read').innerHTML = `<h3>${esc(b.title)}</h3><p class="by">${esc(b.author)}</p>
+    ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}${used ? `<p class="by">I used it on <a href="#${used.slug}">${esc(used.title)}</a></p>` : ''}`;
+  $('kinds').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x.dataset.kind === b.kind); x.setAttribute('aria-pressed', x.dataset.kind === b.kind); });
+  $('look').hidden = !b.idea;
+  $('look').textContent = opened ? 'Close the book' : 'Look inside';
+  $('said').textContent = opened ? b.idea : '';
+  $('bCount').textContent = (bk % shelfBooks.length + 1) + ' of ' + shelfBooks.length;
+  if (view === 'shelf') setHue(b.hue);
+}
+$('look').onclick = () => openBook(!opened);
+$('bPrev').onclick = () => moveBook(-1);
+$('bNext').onclick = () => moveBook(1);
+
+/* drag the shelf with a mouse or a finger, or swipe sideways on a trackpad */
+let drag = null;
+const rack = $('rack');
+rack.addEventListener('pointerdown', e => { if (e.button === 0) drag = { x:e.clientX, at:e.clientX, t:e.timeStamp, v:0, on:false }; });
+rack.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.on){
+    if (Math.abs(e.clientX - drag.x) < 8) return;
+    drag.on = true; rack.setPointerCapture(e.pointerId); rack.classList.add('drag');
+  }
+  drag.v = drag.v * .6 + (e.clientX - drag.at) / Math.max(1, e.timeStamp - drag.t) * .4;
+  drag.at = e.clientX; drag.t = e.timeStamp;
+  rack.style.setProperty('--drag', (e.clientX - drag.x) / (innerWidth <= 820 ? 900 : 1300) * 180 / Math.PI + 'deg');
+});
+function drop(e){
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.on) return;
+  const turn = (d.at - d.x + (e.type === 'pointerup' && e.timeStamp - d.t < 80 ? d.v * 160 : 0)) / (innerWidth <= 820 ? 900 : 1300) * 180 / Math.PI;
+  const best = els.reduce((x, y) => Math.abs(parseFloat(y.style.getPropertyValue('--a')) + turn) < Math.abs(parseFloat(x.style.getPropertyValue('--a')) + turn) ? y : x);
+  rack.offsetWidth; rack.classList.remove('drag'); rack.style.setProperty('--drag', '0deg');
+  toSpot(els.indexOf(best));
+}
+rack.addEventListener('pointerup', drop);
+rack.addEventListener('pointercancel', drop);
+let sway = 0, rested = 0;
+rack.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  if (e.timeStamp < rested) return;
+  sway += e.deltaX;
+  if (Math.abs(sway) > 40){ moveBook(Math.sign(sway)); sway = 0; rested = e.timeStamp + 260; }
+}, { passive:false });
+
+/* =====================================================================
+   THE ARC (Work)
+   ===================================================================== */
+const STEP = 16, FADE = 320, DUR = 900;
+const wheel = $('wheel'), panel = $('panel'), knob = $('knob'), ticksEl = $('ticks');
+const tracks = { work: career, about: life }, spotsFor = { work: workSpots, about: lifeSpots };
+const place = { work: career.findIndex(x => x.slug === 'fabric-ai'), about: 0 };
+let mode = 'work', at = place.work, animLock = false, stops = [];
+let view = 'work';
+
+const track = () => tracks[mode];
+/* One thin line drawing per project, 120 x 90, floor at 90. It draws itself
+   when its project reaches the top of the arc. */
+const MARKS = {
+  'class-plus': 'M28 90V30h42v60 M41 30V18h42v72 M54 18V6h42v84',
+  'zzup': 'M60 22a34 34 0 100 68 34 34 0 000-68 M60 22V8 M51 8h18 M60 36v20l12 8',
+  'ingame': 'M46 4h28a8 8 0 018 8v78H38V12a8 8 0 018-8z M53 37l17 10-17 10z',
+  'ktm-app': 'M14 90a46 46 0 0192 0 M60 90l23-33 M24 90h5 M91 90h5 M60 54v5',
+  'bajaj-exchange': 'M18 42h84L88 28 M102 64H18l14 14',
+  'vizal-ai': 'M22 26h48a6 6 0 016 6v34a6 6 0 01-6 6H22a6 6 0 01-6-6V32a6 6 0 016-6z M76 44l28-14v38L76 54',
+  'ada-chicken': 'M50 56C36 40 46 12 72 8s40 20 28 38-36 24-50 10z M50 56L36 70a8 8 0 10-9 9 8 8 0 109 9 8 8 0 004-13l14-15',
+  'yalla-drive': 'M22 80H10V60l18-6 16-22h32l18 22 16 6v20H98 M78 80H42 M32 70a10 10 0 100 20 10 10 0 000-20 M88 70a10 10 0 100 20 10 10 0 000-20 M30 54h62',
+  'fabric-ai': 'M12 45v8 M24 36v26 M36 22v54 M48 38v22 M60 10v78 M72 28v42 M84 18v62 M96 38v22 M108 45v8',
+  'journeybuilder': 'M12 90c34 0 16-34 48-34s14-26 40-26 M100 56V6h-22l7 8-7 8h22',
+  'courses-for-dummies': 'M60 28C48 18 30 16 14 20v56c16-4 34-2 46 8 12-10 30-12 46-8V20C90 16 72 18 60 28z M60 28v56',
+  'publishers': 'M14 10h92v76H14z M14 27h92 M23 18.500h2 M31 18.500h2 M39 18.500h2 M28 44h32 M28 56h24 M74 42h20v26H74z',
+  'starweaver-lms': 'M20 8h80v20H20z M40 42h60v16H40z M40 72h60v16H40z M28 28v52h12 M28 50h12',
+  'roleplay': 'M20 8h46a6 6 0 016 6v26a6 6 0 01-6 6H38L26 58V46h-6a6 6 0 01-6-6V14a6 6 0 016-6z M84 32h16a6 6 0 016 6v26a6 6 0 01-6 6h-4v13L83 70H58a6 6 0 01-6-6v-6',
+  'ascend': 'M12 88h23V68h23V48h23V28h23 M92 16l12 12-12 12',
+};
+const markSvg = (slug, cls) => `<svg class="${cls}" viewBox="0 0 120 90" aria-hidden="true">${
+  MARKS[slug].split(' M').map((d, k) => `<path pathLength="1" d="${k ? 'M' : ''}${d}"/>`).join('')}</svg>`;
+
 function buildArc(){
   wheel.textContent = '';
   const ring = document.createElement('div');
@@ -906,6 +1891,7 @@ function buildArc(){
     node.append(dot, yr, hint, stem);
     node.addEventListener('click', () => go(i));
 
+    if (MARKS[item.slug]) stop.insertAdjacentHTML('beforeend', markSvg(item.slug, 'mark-line'));
     stop.appendChild(node);
     wheel.appendChild(stop);
   });
@@ -920,7 +1906,7 @@ function buildArc(){
       wheel.appendChild(t);
     }
   }
-  (spotsFor[mode] || []).forEach(sp => {
+  spotsFor[mode].forEach(sp => {
     if (sp.after >= track().length - 1) return;      // no gap to sit in
     const angle = (sp.after + Math.min(Math.max(sp.t, .05), .95)) * STEP;
 
@@ -958,324 +1944,232 @@ function buildArc(){
   });
 
   stops = [...wheel.querySelectorAll('.stop')];
-  ticksEl.setAttribute('aria-valuemax', track().length);
-  ticksEl.setAttribute('aria-label', mode === 'about' ? 'Personal timeline' : 'Career timeline');
 }
 
-/* ---- render ---- */
+
+
 function setHue(deg){ document.documentElement.style.setProperty('--hue', deg + 'deg'); }
 
 function render(){
-  const i = active(), item = track()[i], isAbout = mode === 'about';
-  const link = document.getElementById('pLink');
-
-  panel.classList.toggle('about', isAbout);
-  document.getElementById('pRange').textContent =
-    isAbout ? item.range : item.range + ' \u00b7 ' + item.label;
-  document.getElementById('pTitle').textContent = item.title;
-
-  if (isAbout){
-    document.getElementById('pTale').textContent = item.tale;
-    document.getElementById('pShiftText').textContent = item.shift;
-    link.hidden = !item.link;
-    if (item.link){ link.textContent = item.cta; link.href = item.link; }
-  } else {
-    const roleEl = document.getElementById('pRole');
-    roleEl.textContent = '';
-    const b = document.createElement('b');
-    b.textContent = item.role;
-    roleEl.append(b, ' \u00b7 ' + item.label);
-
-    const list = document.getElementById('pPoints');
-    list.textContent = '';
-    item.points.forEach(text => {
-      const li = document.createElement('li');
-      li.textContent = text;
-      list.appendChild(li);
-    });
-    link.hidden = false;
-    link.textContent = item.cta;
-    link.href = item.link;
-  }
-
-  document.getElementById('count').textContent =
-    String(i + 1).padStart(2, '0') + ' / ' + String(track().length).padStart(2, '0');
+  const item = track()[at], about = mode === 'about', own = !about && !!cases[item.slug];
+  $('pTitle').textContent = item.title;
+  panel.classList.toggle('about', about);
+  $('pRange').hidden = !about;
+  $('pRange').textContent = item.range;
+  $('pTale').textContent = item.tale || '';
+  $('pShiftText').textContent = item.shift || '';
+  $('pRole').textContent = about ? '' : item.role + ', ' + item.range;
+  $('pPoints').innerHTML = (item.points || []).map(t => `<li>${esc(t)}</li>`).join('');
+  $('pLink').hidden = !own && !item.link;
+  $('pLink').textContent = own ? 'See the project' : item.cta || '';
+  $('pLink').href = own ? '#' + item.slug : item.link || '#';
+  $('count').textContent = [at + 1, track().length].map(n => String(n).padStart(2, '0')).join(' / ');
   knob.textContent = item.short || item.year;
-  setHue(item.hue);
-  stops.forEach((st, k) => st.classList.toggle('active', k === i));
-  document.getElementById('prev').disabled = i === 0;
-  document.getElementById('next').disabled = i === track().length - 1;
-  ticksEl.setAttribute('aria-valuenow', i + 1);
-  ticksEl.setAttribute('aria-valuetext', item.range + ' \u2014 ' + item.title);
-  positionKnob(i);
+  if (view === mode) setHue(item.hue);
+  stops.forEach((s, k) => s.classList.toggle('active', k === at));
+  $('prev').disabled = at === 0;
+  $('next').disabled = at === track().length - 1;
+  ticksEl.setAttribute('aria-valuemax', track().length);
+  ticksEl.setAttribute('aria-valuenow', at + 1);
+  ticksEl.setAttribute('aria-valuetext', item.range + ', ' + item.title);
+  positionKnob();
 }
-
-function positionKnob(i){
-  const w = ticksEl.clientWidth, kw = knob.offsetWidth;
-  const pad = kw / 2 + 6;
-  const n = track().length;
-  knob.style.left = (pad + (w - pad * 2) * (n === 1 ? 0 : i / (n - 1))) + 'px';
+function positionKnob(){
+  const w = ticksEl.clientWidth, pad = knob.offsetWidth / 2 + 6;
+  knob.style.left = (pad + (w - pad * 2) * at / (track().length - 1)) + 'px';
 }
-
-function setHash(slug){ try { history.replaceState(null, '', '#' + slug); } catch (_) {} }
-
 function spin(){
-  wheel.style.transform = 'rotate(' + (-active() * STEP) + 'deg)';
-  // counter-rotation for the fact pins; transitions in step with the wheel
-  wheel.style.setProperty('--spin', (active() * STEP) + 'deg');
+  wheel.style.transform = 'rotate(' + (-at * STEP) + 'deg)';
+  wheel.style.setProperty('--spin', (at * STEP) + 'deg');
 }
-
-/* keep a fact card inside the viewport when its spot sits near an edge */
+/* the bee: rests at the top of the arc, and flies along it when the wheel turns */
+const flyer = $('flyer'), still = matchMedia('(prefers-reduced-motion:reduce)');
+flyer.firstElementChild.innerHTML = $('bee').outerHTML.replace(' id="bee"', '');
+const bee = { a:0, up:0, head:0, dir:0, until:0, t:0, on:false, from:0, came:false };
+const radius = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--R'));
+function fly(dir){
+  if (still.matches || !dir) return;
+  bee.dir = dir; bee.until = performance.now() + DUR * .6; wake();
+}
+function flyIn(){                                 // once, the first time the arc is seen
+  if (bee.came) return;
+  bee.came = true;
+  if (still.matches) return;
+  bee.from = Math.asin(Math.min(.9, (innerWidth / 2 + 60) / radius())) * 180 / Math.PI;
+  bee.t0 = performance.now() + 250; bee.a = -bee.from; bee.up = 20; bee.head = 80; wake();
+}
+function wake(){ if (!bee.on){ bee.on = true; bee.t = performance.now(); requestAnimationFrame(buzz); } }
+function buzz(t){
+  const dt = Math.min(.04, Math.max(0, (t - bee.t) / 1000)), ease = s => 1 - Math.exp(-dt / s);
+  bee.t = t;
+  let air = t < bee.until, dir = bee.dir;
+  if (bee.from){
+    const p = Math.max(0, Math.min(1, (t - bee.t0) / 2300));
+    bee.a = -bee.from * Math.pow(1 - p, 2.2); air = p < .74; dir = 1;
+    if (p === 1) bee.from = 0;
+  } else {
+    const lead = Math.min(130, innerWidth * .2) / radius() * 180 / Math.PI;
+    bee.a += ((air ? dir * lead : 0) - bee.a) * ease(air ? .2 : .17);
+  }
+  bee.up += ((air ? 20 : 0) - bee.up) * ease(.12);
+  bee.head += ((air ? dir * 76 : 0) - bee.head) * ease(air ? .09 : .16);
+  const bob = Math.sin(t / 95) * bee.up * .16;
+  const rest = !bee.from && !air && Math.abs(bee.a) < .01 && bee.up < .2 && Math.abs(bee.head) < .3;
+  flyer.classList.toggle('fly', bee.up > 1.5);
+  flyer.style.transform = rest ? '' : `rotate(${bee.a.toFixed(3)}deg)`;
+  flyer.firstElementChild.style.transform = rest ? '' : `translateY(${(-bee.up - bob).toFixed(2)}px) rotate(${bee.head.toFixed(1)}deg)`;
+  if (rest) { bee.a = bee.up = bee.head = 0; bee.on = false; } else requestAnimationFrame(buzz);
+}
 function nudgeFact(el){
   const fact = el.querySelector('.fact');
   fact.style.setProperty('--nudge', '0px');
   const r = fact.getBoundingClientRect(), pad = 12;
-  let dx = 0;
-  if (r.left < pad) dx = pad - r.left;
-  else if (r.right > window.innerWidth - pad) dx = (window.innerWidth - pad) - r.right;
+  const dx = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
   fact.style.setProperty('--nudge', Math.round(dx) + 'px');
 }
-
-function closeSpots(){
-  wheel.querySelectorAll('.spot.on').forEach(el => el.classList.remove('on'));
-}
-
-function repaint(){
-  panel.classList.add('out');
-  setTimeout(() => { render(); panel.classList.remove('out'); }, FADE);
-}
+const closeSpots = () => wheel.querySelectorAll('.spot.on').forEach(el => el.classList.remove('on'));
+document.addEventListener('click', closeSpots);
 
 function go(i){
-  if (i === active() || i < 0 || i >= track().length || animLock) return;
-  closeSpots();
-  animLock = true;
-  at[mode] = i;
-  spin();
-  repaint();
+  if (i === at || i < 0 || i >= track().length || animLock) return;
+  closeSpots(); animLock = true; fly(Math.sign(i - at)); at = i; spin();
+  panel.classList.add('out');
+  setTimeout(() => { render(); panel.classList.remove('out'); }, FADE);
   setTimeout(() => { animLock = false; }, DUR);
-  setHash(track()[i].slug);
 }
+$('prev').onclick = () => go(at - 1);
+$('next').onclick = () => go(at + 1);
 
-/* ---- controls ---- */
-document.getElementById('prev').addEventListener('click', () => go(active() - 1));
-document.getElementById('next').addEventListener('click', () => go(active() + 1));
-
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && sheetOpen){ closeSheet(); return; }
-  if (sheetOpen) return;
-  switch (e.key){
-    case 'ArrowRight': case 'ArrowUp':   go(active() + 1); break;
-    case 'ArrowLeft':  case 'ArrowDown': go(active() - 1); break;
-    case 'Home': go(0); break;
-    case 'End':  go(track().length - 1); break;
-    default: return;
-  }
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape' && view === 'shelf' && opened) { openBook(false); return; }
+  if (e.key === 'Escape' && (view === 'book' || view === 'resume')) { location.hash = lastMain; return; }
+  const d = { ArrowRight:1, ArrowLeft:-1 }[e.key];
+  if (view === 'shelf' && d) { moveBook(d); e.preventDefault(); }
+  if (view !== mode) return;
+  if (d) go(at + d); else if (e.key === 'Home') go(0); else if (e.key === 'End') go(track().length - 1); else return;
   e.preventDefault();
 });
 
-let scrollAcc = 0, scrollCooldown = false;
-window.addEventListener('wheel', e => {
-  if (sheetOpen || e.ctrlKey) return;   // let pinch-zoom through
+let acc = 0, cool = false;
+addEventListener('wheel', e => {
+  if (view !== mode || e.ctrlKey) return;
   e.preventDefault();
-  if (scrollCooldown || animLock) return;
-  const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-  scrollAcc += d;
-  if (Math.abs(scrollAcc) > 60){
-    go(active() + (scrollAcc > 0 ? 1 : -1));
-    scrollAcc = 0; scrollCooldown = true;
-    setTimeout(() => { scrollCooldown = false; }, 700);
+  if (cool || animLock) return;
+  acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  if (Math.abs(acc) > 60){
+    go(at + (acc > 0 ? 1 : -1)); acc = 0; cool = true;
+    setTimeout(() => { cool = false; }, 700);
   }
 }, { passive:false });
 
-let touchY = null, touchX = null;
-window.addEventListener('touchstart', e => {
-  touchY = e.touches[0].clientY; touchX = e.touches[0].clientX;
-}, { passive:true });
-window.addEventListener('touchend', e => {
-  if (touchY === null || sheetOpen) return;
-  const dy = touchY - e.changedTouches[0].clientY;
-  const dx = touchX - e.changedTouches[0].clientX;
+let tx = null, ty = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive:true });
+addEventListener('touchend', e => {
+  if (view !== mode || tx === null || e.target.closest('.ticks')) return;
+  const dx = tx - e.changedTouches[0].clientX, dy = ty - e.changedTouches[0].clientY;
   const d = Math.abs(dy) > Math.abs(dx) ? dy : dx;
-  if (Math.abs(d) > 50) go(active() + (d > 0 ? 1 : -1));
-  touchY = touchX = null;
+  if (Math.abs(d) > 50) go(at + (d > 0 ? 1 : -1));
 }, { passive:true });
 
-window.addEventListener('resize', () => positionKnob(active()));
-
-/* ---- scrubber ---- */
-let scrubbing = false;
-
-function indexFromX(clientX){
-  const r = ticksEl.getBoundingClientRect();
-  const pad = knob.offsetWidth / 2 + 6;
-  const n = track().length;
-  const t = (clientX - r.left - pad) / (r.width - pad * 2);
-  return Math.max(0, Math.min(n - 1, Math.round(t * (n - 1))));
-}
-
-function scrubTo(i){
-  if (i === active()) return;
-  at[mode] = i;
-  wheel.classList.add('fast'); knob.classList.add('fast');
-  spin();
+let scrubbing = false, scrubT;
+function scrubTo(x){
+  const r = ticksEl.getBoundingClientRect(), pad = knob.offsetWidth / 2 + 6, n = track().length - 1;
+  const i = Math.max(0, Math.min(n, Math.round((x - r.left - pad) / (r.width - pad * 2) * n)));
+  if (i === at) return;
+  fly(Math.sign(i - at)); at = i; wheel.classList.add('fast'); knob.classList.add('fast'); spin();
   panel.classList.add('out');
-  clearTimeout(scrubTo._t);
-  scrubTo._t = setTimeout(() => {
-    render(); panel.classList.remove('out'); setHash(track()[i].slug);
-  }, 150);
+  clearTimeout(scrubT);
+  scrubT = setTimeout(() => { render(); panel.classList.remove('out'); }, 150);
 }
-
-ticksEl.addEventListener('pointerdown', e => {
-  scrubbing = true;
-  ticksEl.setPointerCapture(e.pointerId);
-  scrubTo(indexFromX(e.clientX));
-});
-ticksEl.addEventListener('pointermove', e => { if (scrubbing) scrubTo(indexFromX(e.clientX)); });
-function endScrub(){
-  if (!scrubbing) return;
+ticksEl.addEventListener('pointerdown', e => { scrubbing = true; ticksEl.setPointerCapture(e.pointerId); scrubTo(e.clientX); });
+ticksEl.addEventListener('pointermove', e => { if (scrubbing) scrubTo(e.clientX); });
+['pointerup','pointercancel'].forEach(n => ticksEl.addEventListener(n, () => {
   scrubbing = false;
   setTimeout(() => { wheel.classList.remove('fast'); knob.classList.remove('fast'); }, 400);
-}
-ticksEl.addEventListener('pointerup', endScrub);
-ticksEl.addEventListener('pointercancel', endScrub);
+}));
 
-/* ---- views ---- */
-function paintTabs(name){
-  for (const key in tabs){
-    const on = key === name;
-    tabs[key].classList.toggle('on', on);
-    tabs[key].setAttribute('aria-pressed', String(on));
+/* =====================================================================
+   MOVING BETWEEN VIEWS. The address decides: #work #about #shelf #resume
+   #book, a project slug, or any timeline slug (old links still work).
+   ===================================================================== */
+let lastMain = 'work';
+const pages = { shelf:$('shelf'), case:$('case'), resume:$('index'), book:$('book') };
+
+function show(name, hue){
+  view = name;
+  document.body.dataset.view = name;
+  for (const k in pages) pages[k].classList.toggle('open', k === name);
+  const tab = name === 'case' ? 'work' : name;
+  document.querySelectorAll('[data-tab]').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === tab);
+    b.setAttribute('aria-pressed', b.dataset.tab === tab);
+  });
+  $('ctaBook').classList.toggle('on', name === 'book');
+  setHue(hue);
+}
+function useTrack(name, i){
+  place[mode] = at;
+  if (mode !== name){
+    mode = name; document.body.dataset.track = name;
+    closeSpots(); buildArc();
+    ticksEl.setAttribute('aria-label', name === 'about' ? 'Personal timeline' : 'Career timeline');
   }
+  at = i > -1 ? i : place[name];
 }
-
-function setMode(next){
-  closeSheet({ silent:true });
-  paintTabs(next);
-  if (next === mode) return;
-  mode = next;
-  buildArc();
-  wheel.classList.add('fast');
-  spin();
-  setTimeout(() => wheel.classList.remove('fast'), 450);
-  repaint();
-  setHash(track()[active()].slug);
+function openArc(name, i){
+  useTrack(name, i);
+  wheel.classList.add('fast'); setTimeout(() => wheel.classList.remove('fast'), 450);
+  show(name, track()[at].hue); spin(); render(); flyIn();
 }
-
-const sheets = { index: indexEl, book: bookEl };
-
-function openSheet(which){
-  if (sheetOpen && sheetOpen !== which) closeSheet({ silent:true });
-  sheetOpen = which;
-  sheets[which].classList.add('open');
-  sheets[which].setAttribute('aria-hidden', 'false');
-  document.body.classList.add('sheet-open');
-  paintTabs(which === 'index' ? 'index' : mode);
-  if (which === 'book'){
-    mountCalendly();
-    const h = bookEl.querySelector('h2');
-    h.setAttribute('tabindex', '-1');
-    h.focus({ preventScroll:true });
-  }
-  syncCta();
+function route(){
+  const h = location.hash.slice(1) || 'work';
+  const p = cases[h], stop = career.findIndex(x => x.slug === h),
+        chapter = life.findIndex(x => x.slug === h);
+  if (p){ useTrack('work', stop); buildCase(h); $('case').scrollTop = 0; show('case', career[stop].hue); }
+  else if (h === 'shelf'){ show('shelf', 0); opened = false; toSpot(bk); }
+  else if (h === 'resume' || h === 'index') show('resume', 0);
+  else if (h === 'book'){ show('book', 0); mountCalendly(); }
+  else if (h === 'about' || chapter > -1) openArc('about', chapter);
+  else openArc('work', stop);
+  if (view !== 'resume' && view !== 'book') lastMain = h;
 }
+addEventListener('hashchange', route);
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  if (b.dataset.tab === view) { if (pages[view]) pages[view].scrollTo({ top:0, behavior:'smooth' }); return; }
+  location.hash = b.dataset.tab;
+});
+$('ctaBook').onclick = e => { e.preventDefault(); location.hash = view === 'book' ? lastMain : 'book'; };
+addEventListener('resize', () => { positionKnob(); toSpot(bk); });
 
-function closeSheet(opts){
-  if (!sheetOpen) return;
-  const el = sheets[sheetOpen];
-  el.classList.remove('open');
-  el.setAttribute('aria-hidden', 'true');
-  const wasBook = el === bookEl;
-  sheetOpen = null;
-  document.body.classList.remove('sheet-open');
-  if (!(opts && opts.silent)) paintTabs(mode);
-  syncCta();
-  if (wasBook && !(opts && opts.silent)) document.getElementById('ctaBook').focus();
-}
-
-function syncCta(){
-  const cta = document.getElementById('ctaBook');
-  cta.setAttribute('aria-expanded', sheetOpen === 'book' ? 'true' : 'false');
-  cta.classList.toggle('on', sheetOpen === 'book');
-}
-
-/* Calendly's widget script is ~90kb and sets cookies, so it only loads if
-   someone actually opens this sheet — not on every page view. */
 let calMounted = false;
 function mountCalendly(){
   if (calMounted) return;
   calMounted = true;
-  const box = document.getElementById('cal');
-
-  /* Calendly reads these off the URL and repaints its own UI, which is how the
-     embed ends up in our greys instead of its default blue-on-white. */
-  const styled = CALENDLY_URL
-    + (CALENDLY_URL.includes('?') ? '&' : '?')
-    + 'hide_gdpr_banner=1'
-    + '&background_color=e8e9ea'
-    + '&text_color=3f474e'
-    + '&primary_color=5b6670';
-
-  const inject = () => {
-    if (!window.Calendly) return fallback();
-    window.Calendly.initInlineWidget({ url: styled, parentElement: box });
-    box.classList.add('ready');
-  };
-
+  const box = $('cal');
   const fallback = () => {
     box.classList.add('ready', 'failed');
-    box.innerHTML = '<p class="note">The calendar didn\'t load \u2014 an ad blocker will do that. '
-      + 'Email me at <a href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a> '
-      + 'and we\'ll sort a time that way.</p>';
+    box.innerHTML = '<p class="note">Email is the quickest way to reach me: <a href="mailto:Zeeshanze19@gmail.com">Zeeshanze19@gmail.com</a></p>';
+    document.querySelector('.book-alt span').hidden = true;
+    document.querySelector('#book h2').textContent = "Let's talk.";
+    document.querySelector('#book .lede').textContent = "Tell me what you're building and I'll tell you straight whether I'm the right designer for it.";
   };
-
+  if (!CALENDLY_URL) return fallback();
   const s = document.createElement('script');
   s.src = 'https://assets.calendly.com/assets/external/widget.js';
-  s.async = true;
-  s.onload = inject;
   s.onerror = fallback;
+  s.onload = () => {
+    if (!window.Calendly) return fallback();
+    window.Calendly.initInlineWidget({ parentElement:box, url: CALENDLY_URL + (CALENDLY_URL.includes('?') ? '&' : '?')
+      + 'hide_gdpr_banner=1&background_color=e8e9ea&text_color=3f474e&primary_color=5b6670' });
+    box.classList.add('ready');
+  };
   document.head.appendChild(s);
 }
 
-tabs.work.addEventListener('click',  () => setMode('work'));
-tabs.about.addEventListener('click', () => setMode('about'));
-tabs.index.addEventListener('click', () => (sheetOpen === 'index' ? closeSheet() : openSheet('index')));
-
-document.getElementById('ctaBook').addEventListener('click', e => {
-  e.preventDefault();
-  sheetOpen === 'book' ? closeSheet() : openSheet('book');
-});
-
-document.addEventListener('click', closeSpots);
-
-document.querySelectorAll('.row').forEach(row => {
-  row.addEventListener('click', e => {
-    e.preventDefault();
-    setMode('work');
-    go(Number(row.dataset.go));
-  });
-});
-
-/* every spot also lives in the Index as plain text — the arc pins are
-   mouse/touch sugar, this is the version keyboards and screen readers get */
-const oddsList = document.getElementById('oddsList');
-[...workSpots, ...lifeSpots].forEach(sp => {
-  const li = document.createElement('li');
-  li.textContent = sp.text;
-  oddsList.appendChild(li);
-});
-
-/* ---- boot ---- */
-const hash = location.hash.slice(1);
-['work','about'].forEach(name => {
-  const i = tracks[name].findIndex(x => x.slug === hash);
-  if (i > -1){ mode = name; at[name] = i; }
-});
-paintTabs(mode);
-buildArc();
-render();
-spin();
-requestAnimationFrame(() => positionKnob(active()));
-if (document.fonts) document.fonts.ready.then(() => positionKnob(active()));
+$('oddsList').innerHTML = [...workSpots, ...lifeSpots].map(s => `<li>${esc(s.text)}</li>`).join('');
+buildArc(); render(); spin(); route();
+if (document.fonts) document.fonts.ready.then(positionKnob);
 </script>
 </body>
 </html>
