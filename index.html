@@ -762,6 +762,31 @@
   @media (min-width:821px) and (max-height:780px){body[data-track=about]{--arc-top:176px}}
   @media (max-width:820px){body[data-track=work]{--arc-top:calc(var(--nav) + var(--gap) + 91px)}}
   @media (max-width:820px) and (max-height:700px){body[data-track=work]{--arc-top:236px}}
+/* ---------- liquid micro-interactions ---------- */
+/* buttons: while a button is moving, its shape is drawn by ::before and cut to a live outline */
+.drop{position:relative;isolation:isolate;background:transparent !important;box-shadow:none !important;transition:none !important;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.05));--d0:var(--pill);--d1:#fff}
+.cta a.on.drop{--d0:#5f6a73;--d1:#5f6a73}
+.drop::before{content:"";position:absolute;inset:-16px;z-index:-1;pointer-events:none;clip-path:var(--shape);
+  background:radial-gradient(circle at var(--fx) var(--fy),var(--d1) calc(var(--fr) - 9px),var(--d0) calc(var(--fr) + 9px))}
+/* menu and book tabs: a dark copy of the labels, cut to the droplet, so text flips colour exactly where the liquid is */
+.kinds{position:relative}
+.run{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+:is(.toggle,.kinds) .run{padding:inherit;display:flex;justify-content:inherit;background:#5f6a73}
+:is(.toggle,.kinds) .run button{color:#fff;background:none;transition:none}
+:is(.toggle,.kinds).liq>button.on{background:none;color:var(--ink)}
+:is(.toggle,.kinds):not(.liq) .run{display:none}
+/* timeline */
+.ticks .kn{position:absolute;inset:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.09))}
+.ticks .kn .run{background:#fff;border-radius:0}
+.ticks:not(.liq) .kn,.ticks:not(.wet) canvas{display:none}
+.ticks.liq .knob{background:none;box-shadow:none;transition:none}
+.ticks canvas{position:absolute;inset:0;width:100%;height:100%}
+.ticks.wet .lines{visibility:hidden}
+/* arc */
+.surf{position:absolute;inset:0;width:100%;height:100%;z-index:4;fill:none;display:none}
+.arc.wet .surf{display:block}.arc.wet .ring{visibility:hidden}
+@media (max-width:820px){.toggle{position:relative;left:0}}
+.liq button,.view,.nav,.back,.cta a{-webkit-tap-highlight-color:transparent}
 </style>
 <noscript><style>
   html,body{overflow:auto}
@@ -2179,6 +2204,302 @@ function mountCalendly(){
 $('oddsList').innerHTML = [...workSpots, ...lifeSpots].map(s => `<li>${esc(s.text)}</li>`).join('');
 buildArc(); render(); spin(); route();
 if (document.fonts) document.fonts.ready.then(positionKnob);
+</script>
+<script>
+/* ---------- liquid micro-interactions: surface tension on the things you touch ---------- */
+(() => {
+  if (!window.CSS || !CSS.supports('clip-path', 'path("M0 0")')) return;                    // very old browsers keep the plain version
+  const F = { menu:true, buttons:true, timeline:true, arc:true, thick:7, force:4 };     // thick: 0 water to 10 honey. force: how much it moves, 1 to 10
+  let raf = 0, last = 0, left = 0;
+  const amp = () => F.force / 6, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), bell = (d, s) => Math.exp(-d * d / (2 * s * s));
+  const f1 = v => v.toFixed(2);
+
+  /* a smooth closed line through points */
+  function smooth(p){
+    const n = p.length, mid = i => [(p[i][0] + p[(i + 1) % n][0]) / 2, (p[i][1] + p[(i + 1) % n][1]) / 2];
+    let m = mid(n - 1), d = `M${f1(m[0])} ${f1(m[1])}`;
+    for (let i = 0; i < n; i++){ m = mid(i); d += `Q${f1(p[i][0])} ${f1(p[i][1])} ${f1(m[0])} ${f1(m[1])}`; }
+    return d + 'Z';
+  }
+
+  /* one line of water: neighbours pull on each other, the surface wants to be flat again, thickness calms it */
+  class Line {
+    constructor(n, ds, loop, speed = 420, back = 800){ this.n = n; this.ds = ds; this.loop = loop; this.T = speed * speed; this.k = back; this.h = new Float32Array(n); this.v = new Float32Array(n); this.s = new Float32Array(n); this.calm = 1; }
+    step(dt){
+      const { n, h, v, s, loop } = this, q = 1 / (this.ds * this.ds), c = (1.8 + F.thick * .85) * this.calm, mu = 40 + F.thick * 55;
+      const at = loop ? i => (i + n) % n : i => i < 0 ? 0 : i >= n ? n - 1 : i;
+      const a = this.a || (this.a = new Float32Array(n));
+      for (let i = 0; i < n; i++){ const l = at(i - 1), r = at(i + 1); a[i] = ((h[l] + h[r] - 2 * h[i]) * this.T + (v[l] + v[r] - 2 * v[i]) * mu) * q - this.k * (h[i] - s[i]) - c * v[i]; }
+      let m = 0; for (let i = 0; i < n; i++){ v[i] += a[i] * dt; h[i] += v[i] * dt; m += h[i]; }
+      if (loop){ m = m / n * .12; for (let i = 0; i < n; i++) h[i] -= m; }                // the same amount of liquid at all times
+    }
+    get still(){ let m = 0; for (let i = 0; i < this.n; i++) m = Math.max(m, Math.abs(this.h[i] - this.s[i]) * 8, Math.abs(this.v[i]), Math.abs(this.s[i]) * 20); return m < 1.2; }
+  }
+
+  /* ---- where the pointer is and how fast it goes ---- */
+  const P = { x:-999, y:-999, vx:0, vy:0, t:0, down:false };
+
+  /* =============== BUTTONS =============== */
+  const PAD = 16, REACH = 24;
+  const drops = new Map();
+  class Drop {
+    constructor(el){ this.el = el; this.fr = el.matches(':hover') ? 999 : -10; this.fx = 0; this.fy = 0; this.inside = false; this.press = 0; this.measure(); }
+    measure(){
+      const r = this.el.getBoundingClientRect(); if (this.w && Math.abs(r.width - this.w) < .6 && Math.abs(r.height - this.H) < .6) return r;
+      const w = this.w = r.width, H = this.H = r.height, c = H / 2, flat = Math.max(0, w - H), per = 2 * flat + Math.PI * H, n = Math.round(per / 5), pts = [];
+      for (let i = 0; i < n; i++){
+        let s = i / n * per;
+        if (s < flat) { pts.push([c + s, 0, 0, -1]); continue; } s -= flat;
+        if (s < Math.PI * c) { const a = s / c - Math.PI / 2; pts.push([w - c + Math.cos(a) * c, c + Math.sin(a) * c, Math.cos(a), Math.sin(a)]); continue; } s -= Math.PI * c;
+        if (s < flat) { pts.push([w - c - s, H, 0, 1]); continue; } s -= flat;
+        const a = s / c + Math.PI / 2; pts.push([c + Math.cos(a) * c, c + Math.sin(a) * c, Math.cos(a), Math.sin(a)]);
+      }
+      this.pts = pts; this.line = new Line(n, per / n, true); return r;
+    }
+    /* distance from the edge: below zero is inside */
+    depth(x, y){ const c = this.H / 2, dx = x - clamp(x, c, this.w - c); return Math.hypot(dx, y - c) - c; }
+    feel(moved){
+      const r = this.measure(), x = P.x - r.left, y = P.y - r.top, d = this.depth(x, y), L = this.line, g = amp(), was = this.inside;
+      this.inside = d < 0; this.near = d < REACH;
+      if (this.inside !== was){ this.fx = x; this.fy = y; if (this.inside && this.fr > 900) this.fr = this.w; if (!this.inside && this.fr > this.w * 1.2) this.fr = this.w * 1.2; }
+      const pull = !this.near ? 0 : d >= 0 ? Math.min(d + 2, 12) * Math.pow(1 - d / REACH, .8) : 3.2 * Math.max(0, 1 + d / 13);
+      const touch = Math.abs(d) < 13 && moved;
+      for (let i = 0; i < L.n; i++){
+        const p = this.pts[i], dx = x - p[0], dy = y - p[1], dist2 = dx * dx + dy * dy;
+        L.s[i] = g * (pull * Math.exp(-Math.max(0, dist2 - d * d) / 420) + this.press * (5.5 * Math.abs(p[2]) - 2.8 * Math.abs(p[3])));
+        if (touch) L.v[i] += g * clamp(P.vx * p[2] + P.vy * p[3], -900, 900) * .26 * Math.exp(-dist2 / 260);
+      }
+    }
+    poke(x, y, power){                                // a splash at the point you pressed
+      const L = this.line, g = amp();
+      for (let i = 0; i < L.n; i++){ const p = this.pts[i]; L.v[i] -= g * power * bell(Math.hypot(x - p[0], y - p[1]), 22); }
+    }
+    step(dt){
+      this.line.step(dt);
+      const go = this.inside ? this.w * 1.25 : -10, sp = (this.inside ? 620 : 760) * (1.25 - F.thick * .06);
+      this.fr = this.inside ? Math.min(go, this.fr + sp * dt) : Math.max(go, this.fr - sp * dt);
+    }
+    draw(){
+      const h = this.line.h, e = this.el; if (!e.classList.contains('drop')) e.classList.add('drop');
+      e.style.setProperty('--shape', `path("${smooth(this.pts.map((p, i) => { const v = clamp(h[i], -10, 13); return [p[0] + p[2] * v + PAD, p[1] + p[3] * v + PAD]; }))}")`);
+      e.style.setProperty('--fx', f1(this.fx + PAD) + 'px'); e.style.setProperty('--fy', f1(this.fy + PAD) + 'px'); e.style.setProperty('--fr', f1(this.fr) + 'px');
+    }
+    get rest(){ return !this.press && this.line.still && (this.inside ? this.fr >= this.w * 1.25 : this.fr <= -10); }
+    dry(){ const e = this.el; e.style.transition = 'none'; e.classList.remove('drop'); ['--shape', '--fx', '--fy', '--fr'].forEach(k => e.style.removeProperty(k)); e.offsetWidth; e.style.transition = ''; }
+  }
+  const seen = el => { if (el.hidden || !el.offsetParent && getComputedStyle(el).position !== 'fixed') return false; const p = el.closest('.page,.sheet'); return p ? p.classList.contains('open') : el.closest('.stage,.bar') ? view === mode : true; };
+  function buttonsFeel(moved){
+    if (!F.buttons) return;
+    document.querySelectorAll('.view,.nav:not(:disabled),.back,.cta a').forEach(el => {
+      let d = drops.get(el); const r = el.getBoundingClientRect();
+      const near = P.x > r.left - REACH && P.x < r.right + REACH && P.y > r.top - REACH && P.y < r.bottom + REACH;
+      if (!d && (!near || !seen(el))) return;
+      if (!d){ d = new Drop(el); drops.set(el, d); d.inside = d.fr > 900; }
+      d.feel(moved);
+    });
+  }
+
+  /* =============== A MOVING DROPLET (menu, book tabs, timeline knob) =============== */
+  class Blob {
+    constructor(H, top){ this.H = H; this.top = top; this.L = this.R = this.vL = this.vR = 0; this.dir = 1; this.leanL = this.leanR = 0; this.size = 1; this.big = 1; this.set = false; }
+    to(l, r, turn = true){
+      if (!this.set){ this.L = l; this.R = r; this.set = true; }
+      else { const c = l + r - this.tl - this.tr; if (turn && Math.abs(c) > 2) this.dir = Math.sign(c); }
+      this.tl = l; this.tr = r;
+    }
+    snap(){ this.L = this.tl; this.R = this.tr; this.vL = this.vR = 0; this.size = this.big; }
+    step(dt){
+      const q = 1.2 - F.thick * .065, loose = clamp(F.force - 6, -6, 4) * .035, z = F.thick * .03;
+      const side = (x, v, to, lead) => { const w = (lead ? 27 : 12.5) * q, a = w * w * (to - x) - 2 * ((lead ? .74 : .62) + z - loose) * w * v; v += a * dt; return [x + v * dt, v]; };
+      [this.L, this.vL] = side(this.L, this.vL, this.tl + this.leanL, this.dir < 0);
+      [this.R, this.vR] = side(this.R, this.vR, this.tr + this.leanR, this.dir > 0);
+      const w0 = this.tr - this.tl, short = w0 * .74 - (this.R - this.L);
+      if (short > 0){ if (this.dir > 0){ this.L -= short; this.vL = this.vR; } else { this.R += short; this.vR = this.vL; } }
+      this.size += (this.big - this.size) * (1 - Math.exp(-dt * 14));
+    }
+    get still(){ return Math.abs(this.vL) + Math.abs(this.vR) < 1.5 && Math.abs(this.L - this.tl - this.leanL) + Math.abs(this.R - this.tr - this.leanR) < .15 && Math.abs(this.size - this.big) < .005; }
+    path(){
+      const { L, R, dir } = this, w0 = this.tr - this.tl, w = R - L, cy = this.top + this.H / 2, st = w / w0, r0 = this.H / 2 * this.size;
+      const p = st > 1.02 ? clamp(1 - Math.pow(1 / st, 1.25), 0, .93) : 0, fat = st < 1 ? Math.min(1.2, Math.pow(1 / st, .62)) : 1 - p * .10, extra = Math.max(0, w - w0);
+      const xc = r0 + extra * .46, sig = extra * .30 + r0 * .55, N = 46, up = [], low = [];
+      for (let i = 0; i <= N; i++){
+        const d = w * (1 - Math.cos(Math.PI * i / N)) / 2, tail = dir > 0 ? d : w - d;               // how far from the end that trails behind
+        const rr = Math.min(r0 * fat * (1 - .5 * p * Math.exp(-tail / (r0 * 2.2))), w / 2), e = Math.min(d, w - d);
+        const cap = e < rr ? Math.sqrt(Math.max(0, rr * rr - (rr - e) * (rr - e))) : rr, y = cap * (1 - p * Math.exp(-Math.pow((tail - xc) / sig, 2)));
+        up.push([L + d, cy - y]); if (i && i < N) low.unshift([L + d, cy + y]);
+      }
+      return `path("${smooth([...up, ...low])}")`;
+    }
+  }
+
+  /* =============== MENU AND BOOK TABS =============== */
+  class Tabs {
+    constructor(box){
+      this.box = box; this.run = document.createElement('div'); this.run.className = 'run'; this.run.inert = true; this.run.setAttribute('aria-hidden', 'true');
+      this.items = [...box.querySelectorAll('button')];
+      this.items.forEach(b => { const c = document.createElement('button'); c.type = 'button'; c.tabIndex = -1; c.innerHTML = b.innerHTML; this.run.append(c); });
+      box.append(this.run);
+      box.addEventListener('pointermove', e => this.lean(e.target.closest('button'), P.down ? 15 : 9));
+      box.addEventListener('pointerdown', e => this.lean(e.target.closest('button'), 15));
+      box.addEventListener('pointerleave', () => this.lean(null));
+      new MutationObserver(() => this.look()).observe(box, { subtree:true, attributes:true, attributeFilter:['class'] });
+      this.look();
+    }
+    look(snap){
+      const on = this.items.find(b => b.classList.contains('on')); if (!this.box.offsetWidth) return;
+      if (on !== this.on || snap || !this.blob){
+        const b = on || this.on; this.on = on; if (!b) return;
+        if (!this.blob) this.blob = new Blob(b.offsetHeight, b.offsetTop);
+        this.blob.H = b.offsetHeight; this.blob.top = b.offsetTop; this.blob.big = on ? 1 : 0; this.blob.leanL = this.blob.leanR = 0;
+        this.blob.to(b.offsetLeft, b.offsetLeft + b.offsetWidth); if (snap) this.blob.snap(); this.draw(); wake();
+      }
+    }
+    lean(b, by){
+      if (!this.blob || !F.menu) return; const g = amp(), o = this.blob, was = o.leanL + o.leanR; o.leanL = o.leanR = 0;
+      if (b && this.on && b !== this.on && !this.run.contains(b)){ if (b.offsetLeft > this.on.offsetLeft) o.leanR = by * g; else o.leanL = -by * g; }
+      if (was !== o.leanL + o.leanR) wake();
+    }
+    draw(){ this.box.classList.toggle('liq', F.menu); this.run.style.clipPath = this.blob.path(); }
+  }
+  const tabs = [document.querySelector('.toggle'), $('kinds')].map(b => new Tabs(b));
+
+  /* =============== TIMELINE: a drop for the knob, and reeds that bob in its wake =============== */
+  const Time = {
+    blob:null, water:null,
+    init(){
+      const kn = document.createElement('div'); kn.className = 'kn'; kn.innerHTML = '<div class="run"></div>'; this.run = kn.firstChild;
+      this.cv = document.createElement('canvas'); knob.before(this.cv, kn); this.fit(true);
+      new MutationObserver(() => { this.aim(); this.draw(); wake(); }).observe(knob, { childList:true, characterData:true, subtree:true });
+      ticksEl.addEventListener('pointermove', e => { const x = e.clientX - ticksEl.getBoundingClientRect().left; this.stir(x, -Math.min(900, Math.abs(P.vx)) * .10, 12); if (scrubbing) this.tug(x); wake(); });
+      ticksEl.addEventListener('pointerdown', e => { const x = e.clientX - ticksEl.getBoundingClientRect().left; this.stir(x, -330, 15); this.tug(x); wake(); });
+      ['pointerup', 'pointercancel'].forEach(n => ticksEl.addEventListener(n, () => { this.blob.leanL = this.blob.leanR = 0; wake(); }));
+    },
+    fit(snap){
+      const w = ticksEl.clientWidth; if (!w) return;
+      if (w !== this.w){ this.w = w; const n = Math.ceil(w / 7) + 1; this.water = new Line(n, 7, false, 360, 260); const r = Math.min(2, devicePixelRatio || 1); this.cv.width = w * r; this.cv.height = 44 * r; this.r = r; }
+      this.aim(); if (snap && this.blob){ this.blob.snap(); this.draw(); }
+    },
+    aim(){
+      const kw = knob.offsetWidth, n = track().length - 1, c = kw / 2 + 6 + (this.w - kw - 12) * at / n; if (!kw || !this.w) return;
+      if (!this.blob) this.blob = new Blob(38, 3);
+      this.kw = kw; this.blob.to(c - kw / 2, c + kw / 2, at !== this.was); this.was = at; this.track = mode;
+    },
+    tug(x){ const o = this.blob, c = (o.tl + o.tr) / 2, d = clamp(x - c, -34, 34) * .6 * amp(); o.leanL = d > 0 ? d * .3 : d; o.leanR = d > 0 ? d : d * .3; },
+    stir(x, power, wide){ if (!this.water || !F.timeline) return; const L = this.water; for (let i = 0; i < L.n; i++) L.v[i] += amp() * power * bell(i * 7 - x, wide); },
+    step(dt){
+      if (!this.blob) return; const o = this.blob, L = this.water; if (at !== this.was || mode !== this.track) this.aim();
+      o.step(dt);
+      const lead = o.dir > 0 ? o.R : o.L, vl = Math.abs(o.dir > 0 ? o.vR : o.vL), tail = o.dir > 0 ? o.L : o.R, vt = Math.abs(o.dir > 0 ? o.vL : o.vR);
+      if (vl > 20) for (let i = 0; i < L.n; i++) L.v[i] += amp() * dt * (Math.min(1400, vl) * 5 * bell(i * 7 - lead - o.dir * 8, 15) - Math.min(1000, vt) * 5.5 * bell(i * 7 - tail, 17));
+      L.step(dt);
+    },
+    draw(){
+      if (!this.blob) return; ticksEl.classList.toggle('liq', F.timeline); if (!F.timeline){ knob.style.translate = ''; ticksEl.classList.remove('wet'); return; }
+      const o = this.blob, cx = o.dir > 0 ? o.R - this.kw / 2 : o.L + this.kw / 2;
+      this.run.style.clipPath = o.path(); knob.style.translate = f1(cx - parseFloat(knob.style.left || cx)) + 'px 0';
+      const wet = !this.water.still; ticksEl.classList.toggle('wet', wet); if (!wet) return;
+      const g = this.cv.getContext('2d'), h = this.water.h; g.setTransform(this.r, 0, 0, this.r, 0, 0); g.clearRect(0, 0, this.w, 44); g.fillStyle = 'rgba(120,128,135,.35)';
+      for (let x = 0, i = 0; x < this.w; x += 14, i += 2) g.fillRect(x, 13.2 - clamp(h[i], -11, 11), 1, 17.6);
+    },
+    get rest(){ return !this.blob || this.blob.still && this.water.still && at === this.was && mode === this.track; },
+  };
+
+  /* =============== THE ARC: a water surface the bee lands on =============== */
+  const Arc = {
+    init(){
+      this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.setAttribute('class', 'surf');
+      this.svg.innerHTML = '<path stroke="rgba(120,128,135,.10)" stroke-width="3"/><path stroke="#fff" stroke-opacity=".95" stroke-width="1"/>';
+      this.box = document.querySelector('.arc'); this.box.prepend(this.svg); this.fit();
+    },
+    fit(){
+      this.R = radius(); this.cx = innerWidth / 2; this.top = parseFloat(getComputedStyle(flyer).top) || 200;
+      const half = Math.asin(Math.min(.95, (innerWidth / 2 + 60) / this.R)), n = Math.ceil(half * this.R / 7) * 2 + 1;
+      if (n !== this.n){ this.n = n; this.line = new Line(n, 7, false, 330, 520); }
+      this.mid = (n - 1) / 2; this.da = 7 / this.R; this.up = 0;
+    },
+    at(a){ const i = a / this.da + this.mid, k = Math.floor(i); if (k < 0 || k >= this.n - 1) return 0; return this.line.h[k] + (this.line.h[k + 1] - this.line.h[k]) * (i - k); },
+    hit(a, power, wide){ const L = this.line, c = a / this.da + this.mid, g = amp(); for (let i = Math.max(0, Math.floor(c - wide)); i < Math.min(L.n, c + wide); i++) L.v[i] += g * power * bell((i - c) * 7, wide * 7 / 3); },
+    get shown(){ return F.arc && view === mode; },
+    feel(moved){                                       // brush the line with the cursor and it gives
+      if (!this.shown || !moved) return;
+      const dx = P.x - this.cx, dy = P.y - this.top - this.R, d = Math.hypot(dx, dy) - this.R; if (Math.abs(d) > 40) { this.d = d; return; }
+      const crossed = this.d !== undefined && this.d * d < 0, v = (P.vx * dx + P.vy * dy) / this.R;
+      if (crossed || Math.abs(d) < 10){ this.hit(Math.atan2(dx, -dy), clamp(v, -700, 700) * (crossed ? .34 : .12), 7); wake(); }
+      this.d = d;
+    },
+    step(dt){
+      if (bee.on){
+        const a = bee.a * Math.PI / 180, u = bee.up;
+        if (u > 1.5 && this.shown){ const L = this.line, c = a / this.da + this.mid, g = amp(); for (let i = Math.max(0, Math.floor(c - 9)); i < Math.min(L.n, c + 9); i++) L.v[i] -= dt * g * 3000 * Math.min(1, u / 14) * bell((i - c) * 7, 17); }  // the air under its wings
+        if (this.shown && this.up > 7 && u <= 7 && u < this.last) this.hit(a, -470, 6);        // touchdown
+        if (u > 7) this.up = u; else if (u < this.last) this.up = 0; this.last = u;
+      }
+      this.line.step(dt);
+    },
+    draw(){
+      const wet = this.shown && !this.line.still; if (wet !== this.box.classList.contains('wet')){ this.box.classList.toggle('wet', wet); if (!wet) this.ride(true); } if (!wet) return;
+      const h = this.line.h, r = this.R - .5, y0 = this.top + this.R; let d = '';
+      for (let i = 0; i < this.n; i++){ const a = (i - this.mid) * this.da, q = r + clamp(h[i], -16, 16); d += (i ? 'L' : 'M') + f1(this.cx + Math.sin(a) * q) + ' ' + f1(y0 - Math.cos(a) * q); }
+      this.svg.childNodes.forEach(p => p.setAttribute('d', d)); this.ride();
+    },
+    ride(stop){                                        // dots, small marks and the bee sit on the water
+      const m = stop ? null : new DOMMatrixReadOnly(getComputedStyle(wheel).transform), turn = m ? Math.atan2(m.b, m.a) : 0;
+      if (this.kids !== wheel.childNodes.length || this.first !== wheel.firstChild){
+        this.first = wheel.firstChild; this.kids = wheel.childNodes.length;
+        this.riders = [...wheel.children].filter(e => e.matches('.stop,.tick,.spot')).map(e => [e.querySelector('.dot,.pin') || e.firstChild, parseFloat(e.style.transform.slice(7)) * Math.PI / 180]);
+      }
+      this.riders.forEach(r => { const v = stop ? 0 : this.at(r[1] + turn), s = Math.abs(v) < .08 ? '' : `0 ${f1(-v)}px`; if (r[2] !== s){ r[0].style.translate = s; r[2] = s; } });
+      const v = stop ? 0 : this.at(bee.a * Math.PI / 180); flyer.firstElementChild.style.translate = Math.abs(v) < .05 ? '' : `0 ${f1(-v)}px`;
+    },
+    get rest(){ return this.line.still && !bee.on; },
+  };
+
+  /* =============== one clock for all of it. It stops when everything is still =============== */
+  function tick(dt){
+    left = Math.min(.05, left + dt);
+    while (left >= 1 / 240){
+      left -= 1 / 240; const s = 1 / 240;
+      drops.forEach(d => d.step(s)); if (F.menu) tabs.forEach(t => t.blob && t.blob.step(s)); if (F.timeline) Time.step(s); if (F.arc) Arc.step(s);
+    }
+    drops.forEach((d, el) => { if (!el.isConnected || el.disabled || !seen(el) || d.rest && !(d.near && !d.inside && P.x > -900)){ d.dry(); drops.delete(el); } else d.draw(); });
+    tabs.forEach(t => t.blob && t.draw()); Time.draw(); Arc.draw();
+  }
+  const busy = () => [...drops.values()].some(d => !d.rest) || F.menu && tabs.some(t => t.blob && !t.blob.still) || F.timeline && !Time.rest || F.arc && !Arc.rest;
+  function frame(now){ raf = 0; tick(Math.min(.04, (now - last) / 1000)); last = now; if (busy()) raf = requestAnimationFrame(frame); }
+  function wake(){ if (!raf){ last = performance.now() - 8; raf = requestAnimationFrame(frame); } }
+
+  let gone = 0;
+  function follow(e){
+    const t = e.timeStamp, dt = Math.max(6, t - P.t), fresh = dt > 120 || P.x < -900;
+    const vx = fresh ? 0 : (e.clientX - P.x) / dt * 1000, vy = fresh ? 0 : (e.clientY - P.y) / dt * 1000;
+    P.vx += (vx - P.vx) * .6; P.vy += (vy - P.vy) * .6; if (fresh) P.vx = P.vy = 0;
+    P.x = e.clientX; P.y = e.clientY; P.t = t; clearTimeout(gone);
+    buttonsFeel(true); Arc.feel(true); if (drops.size) wake();
+  }
+  addEventListener('pointermove', follow, { passive:true });
+  addEventListener('pointerdown', e => {
+    P.down = true; if (e.pointerType !== 'mouse'){ P.x = -999; follow(e); }
+    const el = e.target.closest && e.target.closest('.view,.nav,.back,.cta a'), d = el && drops.get(el);
+    if (d){ const r = el.getBoundingClientRect(); d.press = 1; d.feel(false); d.poke(e.clientX - r.left, e.clientY - r.top, 330); wake(); }
+  }, { passive:true });
+  const letGo = e => { P.down = false; drops.forEach(d => { if (d.press){ d.press = 0; d.feel(false); } }); tabs.forEach(t => t.lean(null)); if (e.pointerType !== 'mouse') away(); wake(); };
+  addEventListener('pointerup', letGo, { passive:true }); addEventListener('pointercancel', letGo, { passive:true });
+  function away(){ P.x = P.y = -999; P.vx = P.vy = 0; drops.forEach(d => d.feel(false)); Arc.d = undefined; wake(); }
+  document.documentElement.addEventListener('pointerleave', away);
+  document.addEventListener('scroll', () => { if (drops.size){ drops.forEach(d => d.feel(false)); wake(); } }, { capture:true, passive:true });
+  /* keyboard presses splash too */
+  addEventListener('click', e => { const el = e.target.closest && e.target.closest('.view,.nav,.back,.cta a'); if (!el || e.detail || !F.buttons || !seen(el)) return; let d = drops.get(el); if (!d){ d = new Drop(el); drops.set(el, d); } d.poke(d.w / 2, d.H / 2, 330); wake(); }, true);
+  const refit = () => { tabs.forEach(t => t.look(true)); Time.fit(true); Arc.fit(); wake(); };
+  addEventListener('resize', refit); if (document.fonts) document.fonts.ready.then(() => setTimeout(refit, 60));
+  Time.init(); Arc.init();
+  /* pieces that were hidden when the page loaded get their size when they show, and the arc moves between Work and About */
+  new MutationObserver(() => setTimeout(() => { tabs.forEach(t => t.blob || t.look(true)); if (!Time.blob) Time.fit(true); Arc.fit(); wake(); }, 30)).observe(document.body, { attributes:true, attributeFilter:['data-view', 'data-track'] });
+  const oldWake = bee.on; if (oldWake) wake();
+  new MutationObserver(() => { if (bee.on) wake(); }).observe(flyer, { attributes:true, attributeFilter:['style'] });
+
+  if (still.matches) F.menu = F.buttons = F.timeline = F.arc = false;                        // people who asked for less motion get none of this
+  tabs.forEach(t => t.blob && t.draw()); Time.draw(); Arc.draw(); wake();
+})();
 </script>
 </body>
 </html>
