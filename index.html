@@ -753,6 +753,15 @@
   .dot{transition:background .4s ease,border-color .4s ease,opacity .25s ease}
   @media (max-width:820px){.flyer .bee{left:-17px;top:-10.7px;width:34px;height:25.5px}}
   .node .yr{margin-top:19px}
+
+  /* ---------- one gap between the menu and the start of every page. It grows on taller screens ---------- */
+  :root{--nav:72px;--gap:clamp(92px,13vh,148px)}
+  @media (max-width:820px){:root{--nav:114px;--gap:clamp(48px,8.5vh,76px)}}
+  .shelf-top,.case-top,.sheet{padding-top:calc(var(--nav) + var(--gap))}
+  body[data-track=work]{--arc-top:min(calc(var(--nav) + var(--gap) + 113px),36vh)}
+  @media (min-width:821px) and (max-height:780px){body[data-track=about]{--arc-top:176px}}
+  @media (max-width:820px){body[data-track=work]{--arc-top:calc(var(--nav) + var(--gap) + 91px)}}
+  @media (max-width:820px) and (max-height:700px){body[data-track=work]{--arc-top:236px}}
 </style>
 <noscript><style>
   html,body{overflow:auto}
